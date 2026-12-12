@@ -2,14 +2,14 @@
 
 [日本語](#日本語) | [English](#english) | [简体中文](#简体中文) | [한국어](#한국어)
 
-![スワイプ承認君の画面: ホーム、スワイプ、ウッド、Tokyo Pixel、スーパードパガキ仕様 / Screens: home, swipe, Wood, Tokyo Pixel, Overdrive Effects](docs/images/screens.png)
-
 ## 日本語
 
 AI に聞かれる確認を 1 枚ずつのカードにして、スマホでスワイプして答える仕組みです。Claude などの AI が、あなたに決めてほしいことを短いカードにして山札に入れ、あなたは手が空いたときにまとめて答えます。
 
 - 着想: ゆるコンピュータ科学ラジオ「インフラは人間をどう改造したか？」(2026-03-08)で江崎貴裕さんが話した、アイデアをスワイプして厳選するアプリの話([16:00 前後](https://youtu.be/QVRmQB27I1c?t=956))。
-- きっかけ: [StudioYebisu の投稿](https://x.com/studio_yebisu/status/2127037196247204347)(確認を細かいカードに切り、スマホで承認・差し戻しする)。
+- デモ: [ブラウザで試す](https://napspans.github.io/cards/)(見本の山札を、インストールなしで流せます)
+
+![スワイプ承認君の画面(ホーム、スワイプ、ウッド、Tokyo Pixel、スーパードパガキ仕様)](docs/images/screens-ja.png)
 
 ### できること
 
@@ -56,7 +56,9 @@ AI に聞かれる確認を 1 枚ずつのカードにして、スマホでス�
 Swipe-O-Matic turns each decision an AI asks you to make into a card you can swipe on your phone. An AI such as Claude puts short cards for the decisions it needs from you into a deck, and you can answer them in one sitting when you have time.
 
 - Inspiration comes from Takahiro Ezaki's discussion of an app for narrowing down ideas by swiping, on Yurukon Computer Science Radio's “How Has Infrastructure Reshaped Humans?” (2026-03-08, [around 16:00](https://youtu.be/QVRmQB27I1c?t=956)).
-- The project grew out of [a post by StudioYebisu](https://x.com/studio_yebisu/status/2127037196247204347) about breaking decisions into small cards that you can approve or send back on a phone.
+- Demo: [Try it in your browser](https://napspans.github.io/cards/) (swipe the sample deck without installing anything)
+
+![Swipe-O-Matic screens (home, swipe, Wood, Tokyo Pixel, Overdrive Effects)](docs/images/screens-en.png)
 
 ### What you can do
 
@@ -103,7 +105,9 @@ Rework, which creates a new version for Reject and Right direction, is off by de
 审批小能手把 AI 请你确认的事项逐一变成卡片，让你在手机上滑动回答。Claude 等 AI 会把需要你决定的事项写成简短的卡片，放入卡组，你可以有空时集中处理。
 
 - 灵感来自「ゆるコンピュータ科学ラジオ」（轻松聊计算机科学的电台）的节目「インフラは人間をどう改造したか？」（基础设施如何改变了人类？）。江崎貴裕（江崎贵裕）在节目中聊到一款通过滑动来筛选点子的应用（2026-03-08，[约 16:00](https://youtu.be/QVRmQB27I1c?t=956)）。
-- 项目起因是 [StudioYebisu（惠比寿工作室）的帖子](https://x.com/studio_yebisu/status/2127037196247204347)，其中提到把确认事项拆成小卡片，在手机上批准或退回。
+- 演示:[在浏览器中试用](https://napspans.github.io/cards/)(无需安装即可滑动示例卡组)
+
+![审批小能手的界面(首页、滑动、木纹、Tokyo Pixel、超燃特效)](docs/images/screens-zh-CN.png)
 
 ### 可以做什么
 
@@ -150,7 +154,9 @@ Cards 没有内置登录功能。开放外部访问时，请在前面加上 Clou
 승인돌이는 AI가 확인을 요청하는 항목을 카드 한 장씩으로 만들어 휴대전화에서 밀어서 답할 수 있게 합니다. Claude 같은 AI가 결정이 필요한 항목을 짧은 카드로 만들어 카드 묶음에 넣으면, 시간이 날 때 한꺼번에 답할 수 있습니다.
 
 - 아이디어는 「ゆるコンピュータ科学ラジオ」(편하게 듣는 컴퓨터 과학 라디오)의 「インフラは人間をどう改造したか？」(인프라는 인간을 어떻게 바꾸었나?) 편에서 얻었습니다. 江崎貴裕(에자키 다카히로)가 아이디어를 밀어서 추려 내는 앱을 이야기했습니다(2026-03-08, [16:00 전후](https://youtu.be/QVRmQB27I1c?t=956)).
-- 프로젝트의 계기는 확인할 항목을 작은 카드로 나누고 휴대전화에서 승인하거나 돌려보내는 방식을 소개한 [StudioYebisu(스튜디오 에비스)의 게시물](https://x.com/studio_yebisu/status/2127037196247204347)입니다.
+- 데모: [브라우저에서 사용해 보기](https://napspans.github.io/cards/) (설치 없이 예시 카드 묶음을 넘겨 볼 수 있습니다)
+
+![승인돌이 화면(홈, 스와이프, 우드, Tokyo Pixel, 초강력 연출)](docs/images/screens-ko.png)
 
 ### 할 수 있는 일
 
