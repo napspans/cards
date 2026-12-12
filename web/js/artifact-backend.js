@@ -1,0 +1,388 @@
+
+import {
+  CardConflict, CardError, CardNotFound, RegenUnavailable, SAMPLE_PROJECT,
+  answerCard, cardsFromBatch, completeRegeneration, failRegeneration, isObject,
+  reloadCard, requireId, requireText, retryRegeneration, stopRegeneration,
+  unanswerCard, validateVersion
+} from "../lib/cards.js";
+import { listCards, listPiles, pileDecisions, publicCard, samePile, timestamp } from "../lib/card-views.js";
+import { SYSTEM_PROMPT } from "../lib/regen-prompt.js";
+import { OUTPUT_SCHEMA, promptFor, resultFromOutput, sampleResult } from "../lib/regeneration.js";
+import { withRegenerationClaim } from "./artifact-claim.js";
+
+const CONNECTION_TIMEOUT_MS = 10_000;
+const SETTINGS_PATH = "config/settings";
+const CARD_ACTION = /^\/api\/cards\/([^/]+)\/(answer|unanswer|retry)$/;
+const SYSTEM = SYSTEM_PROMPT;
+
+function documentCard(doc) {
+  return { ...doc.data(), id: doc.id };
+}
+
+function readSnapshot(snapshot) {
+  return snapshot.docs.map(documentCard);
+}
+
+function requireFresh(snapshot) {
+  if (snapshot.metadata?.fromCache === true || snapshot.metadata?.hasPendingWrites) {
+    throw Object.assign(new Error("Artifact database unavailable"), { code: "unavailable" });
+  }
+  return snapshot;
+}
+
+function errorCode(error) {
+  if (error instanceof CardNotFound) {
+    return "not_found";
+  }
+  if (error instanceof RegenUnavailable) {
+    return "regen_unavailable";
+  }
+  if (error instanceof CardConflict) {
+    return "conflict";
+  }
+  if (error instanceof CardError || error instanceof SyntaxError || error instanceof URIError ||
+      error?.code === "invalid_argument") {
+    return "bad_request";
+  }
+  if (error?.code === "unavailable") {
+    return "offline";
+  }
+  return "internal_error";
+}
+
+async function readFile(name) {
+  const response = await fetch(new URL("../" + name, import.meta.url));
+  if (!response.ok) {
+    throw new Error("Artifact file unavailable: " + name);
+  }
+  return response.json();
+}
+
+function answerBody(options) {
+  if (typeof options?.body !== "string" || new TextEncoder().encode(options.body).length > 64 * 1024) {
+    throw new CardError("Invalid request body");
+  }
+  const body = JSON.parse(options.body);
+  if (!isObject(body)) {
+    throw new CardError("Invalid request body");
+  }
+  return body;
+}
+
+function newCardId(card) {
+  const id = requireId(card.id);
+  if (id.length > 200) {
+    throw new CardError("Invalid card ID");
+  }
+  return id;
+}
+
+export function createArtifactBackend(claude) {
+  let db;
+  const writes = new Map();
+  const queued = new Set();
+  let queue = Promise.resolve();
+  let visibleCards;
+  let resolveInitial;
+  const initialCards = new Promise(function (resolve) { resolveInitial = resolve; });
+
+  async function database() {
+    db ??= Promise.resolve().then(function () { return claude.use("db"); });
+    const connection = await db;
+    if (!connection) {
+      throw Object.assign(new Error("Artifact database unavailable"), { code: "unavailable" });
+    }
+    return connection;
+  }
+
+  async function freshCards(connection) {
+    return readSnapshot(requireFresh(await connection.collection("cards").get()));
+  }
+
+  async function cardsForView(fresh) {
+    if (fresh) {
+      const previous = visibleCards;
+      const cards = await freshCards(await database());
+      if (previous === visibleCards) {
+        visibleCards = cards;
+      }
+      return visibleCards;
+    }
+    const cards = visibleCards ?? await initialCards;
+    if (!cards) {
+      throw Object.assign(new Error("Artifact database unavailable"), { code: "unavailable" });
+    }
+    return cards;
+  }
+
+  async function readCard(doc) {
+    const snapshot = requireFresh(await doc.get());
+    return snapshot.exists ? documentCard(snapshot) : null;
+  }
+
+  function write(path, operation) {
+    const previous = writes.get(path) ?? Promise.resolve();
+    const next = previous.catch(function () {}).then(async function () {
+      return operation((await database()).doc(path));
+    });
+    writes.set(path, next);
+    return next.finally(function () {
+      if (writes.get(path) === next) {
+        writes.delete(path);
+      }
+    });
+  }
+
+  async function saveCard(doc, card) {
+    const { id, ...data } = card;
+    await doc.set(data);
+  }
+
+  function changeCard(id, change) {
+    return write("cards/" + newCardId({ id }), async function (doc) {
+      const original = await readCard(doc);
+      if (!original) {
+        throw new CardNotFound();
+      }
+      const card = change(original);
+      if (card && card !== original) {
+        await saveCard(doc, card);
+      }
+      return card;
+    });
+  }
+
+  async function settings() {
+    const doc = await (await database()).doc(SETTINGS_PATH).get();
+    return { regen: doc.exists && doc.data().regen === "sample" ? "sample" : "none" };
+  }
+
+  async function setSettings(regen) {
+    if (regen !== "none" && regen !== "sample") {
+      throw new CardError("Invalid regeneration setting");
+    }
+    return write(SETTINGS_PATH, async function (doc) {
+      const current = requireFresh(await doc.get());
+      await doc.set({ ...(current.exists ? current.data() : {}), regen });
+      return { regen };
+    });
+  }
+
+  async function reloadSample(session) {
+    return write("config/sampleReload", async function () {
+      const connection = await database();
+      const all = await freshCards(connection);
+      const batch = await readFile("sample.json");
+      const existing = all.filter(function (card) {
+        return samePile(card, SAMPLE_PROJECT, session ?? batch.session);
+      });
+      if (session === undefined && all.length && existing.length === 0) {
+        throw new CardConflict();
+      }
+      if (session !== undefined && existing.length === 0) {
+        throw new CardNotFound();
+      }
+      const known = new Set(existing.map(function (card) { return card.id; }));
+      const builtIn = session === undefined || (session === batch.session && existing.some(function (card) {
+        return /^sample-[1-9]\d*$/.test(card.id);
+      }));
+      const missing = builtIn ? cardsFromBatch(batch, timestamp(), true).map(function (card, index) {
+        return { ...card, id: "sample-" + (index + 1) };
+      }).filter(function (card) { return !known.has(card.id); }) : [];
+      if (session !== undefined) {
+        for (const card of existing) {
+          await changeCard(card.id, reloadCard);
+        }
+      }
+      for (const card of missing) {
+        await write("cards/" + card.id, async function (doc) {
+          const current = await readCard(doc);
+          if (current && !samePile(current, card.project, card.session)) {
+            throw new CardConflict();
+          }
+          if (!current) {
+            await saveCard(doc, card);
+          }
+        });
+      }
+      return { reloaded: existing.length + missing.length };
+    });
+  }
+
+  async function regenerate(card) {
+    const connection = await database();
+    const { id, regen: { token } } = card;
+    await withRegenerationClaim(connection, card, async function () {
+      const current = await readCard(connection.doc("cards/" + id));
+      if (current?.status !== "regenerating" || current.regen?.token !== token) {
+        return;
+      }
+      const sampleDeck = current.project === SAMPLE_PROJECT;
+      if (!sampleDeck && (await settings()).regen !== "sample") {
+        await changeCard(id, function (latest) { return stopRegeneration(latest, token); });
+        return;
+      }
+      const previous = current.versions.at(-1);
+      const mode = current.regen.mode ?? "remake";
+      let result;
+      let failure = "error";
+      let message = failure;
+      try {
+        if (sampleDeck) {
+          result = sampleResult(current, previous, mode);
+        } else {
+          const sampler = await claude.use("sample");
+          if (!sampler) {
+            throw { code: "not_granted" };
+          }
+          const decided = pileDecisions(await freshCards(connection), current.project, current.session, id);
+          const prompt = SYSTEM + "\n\n" + promptFor(current, decided) +
+            "\n\nJSON only. Output schema:\n" + JSON.stringify(OUTPUT_SCHEMA);
+          result = resultFromOutput(await sampler.json(prompt, { cache: false }), previous, mode);
+        }
+      } catch (error) {
+        if (error?.code === "not_granted") {
+          failure = "not_granted";
+        } else if (error?.code === "rate_limited") {
+          failure = "usage";
+        }
+        message = error?.code ?? failure;
+      }
+      if (result && !result.error) {
+        await changeCard(id, function (latest) {
+          return completeRegeneration(latest, token, result.front, result.candidate,
+            sampleDeck ? "見本の係" : "Claude (sample)", timestamp());
+        });
+        return;
+      }
+      await changeCard(id, function (latest) {
+        return failRegeneration(latest, token, failure, message, timestamp());
+      });
+    });
+  }
+
+  function schedule(card) {
+    const token = card?.regen?.token;
+    if (card?.status !== "regenerating" || !token || queued.has(token)) {
+      return;
+    }
+    queued.add(token);
+    queue = queue.then(function () { return regenerate(card); }).catch(function () {}).finally(function () {
+      queued.delete(token);
+    });
+  }
+
+  async function resumeRegeneration() {
+    const connection = await database();
+    for (const card of await freshCards(connection)) {
+      schedule(card);
+    }
+  }
+
+  async function observe(onCards, onOffline) {
+    let ended = false;
+    function offline() {
+      onOffline(true);
+      resolveInitial(null);
+    }
+    const timer = setTimeout(offline, CONNECTION_TIMEOUT_MS);
+    function end() {
+      ended = true;
+      clearTimeout(timer);
+      offline();
+    }
+    try {
+      const connection = await database();
+      connection.collection("cards").onSnapshot(function (snapshot) {
+        if (ended) {
+          return;
+        }
+        if (snapshot.metadata?.fromCache === false) {
+          visibleCards = readSnapshot(snapshot);
+          resolveInitial(visibleCards);
+          clearTimeout(timer);
+          onOffline(false);
+          onCards();
+        }
+      }, end);
+    } catch {
+      end();
+    }
+  }
+
+  async function request(path, options) {
+    const url = new URL(path, "https://cards.invalid");
+    const method = options?.method ?? "GET";
+    if (method === "GET") {
+      if (url.pathname === "/api/packs") {
+        return readFile("packs.json");
+      }
+      if (url.pathname === "/api/health") {
+        return { ok: true, regen: url.searchParams.get("project") === SAMPLE_PROJECT ||
+          (await settings()).regen === "sample" };
+      }
+      if (url.pathname === "/api/settings") {
+        return settings();
+      }
+      if (url.pathname === "/api/piles") {
+        return { piles: listPiles(await cardsForView(options?.fresh)) };
+      }
+      if (url.pathname === "/api/cards") {
+        const project = requireText(url.searchParams.get("project"), "project");
+        const session = requireText(url.searchParams.get("session"), "session");
+        const archived = url.searchParams.getAll("include_archived");
+        const cards = listCards(await cardsForView(options?.fresh), project, session, archived.length === 1 && archived[0] === "1");
+        return { cards: cards.map(publicCard) };
+      }
+    } else if (method === "POST") {
+      if (url.pathname === "/api/settings") {
+        return setSettings(answerBody(options).regen);
+      }
+      if (url.pathname === "/api/sample/reload") {
+        const { session } = answerBody(options);
+        return reloadSample(session === undefined ? undefined : requireText(session, "session"));
+      }
+      const match = CARD_ACTION.exec(url.pathname);
+      if (match) {
+        const id = decodeURIComponent(match[1]);
+        const action = match[2];
+        const body = action === "retry" ? {} : answerBody(options);
+        if (action !== "retry") {
+          validateVersion(id, body.version);
+        }
+        const regen = action === "unanswer" ? "none" : (await settings()).regen;
+        const device = ["iPhone", "iPad", "Android"].find(function (name) {
+          return navigator.userAgent.includes(name);
+        }) ?? "PC";
+        const card = await changeCard(id, function (original) {
+          const at = timestamp();
+          const enabled = original.project === SAMPLE_PROJECT || regen === "sample";
+          if (action === "retry") {
+            return retryRegeneration(original, enabled, at, crypto.randomUUID());
+          }
+          if (action === "unanswer") {
+            return unanswerCard(original, body.version, at);
+          }
+          return answerCard(original, body.version, {
+            kind: body.kind, reason: body.reason ?? "", note: body.note ?? "", at, device
+          }, enabled, crypto.randomUUID());
+        });
+        schedule(card);
+        return { card: publicCard(card) };
+      }
+    }
+    throw new CardNotFound();
+  }
+
+  return {
+    async api(path, options) {
+      try {
+        return await request(path, options);
+      } catch (error) {
+        throw new Error(errorCode(error), { cause: error });
+      }
+    },
+    observe,
+    resumeRegeneration
+  };
+}

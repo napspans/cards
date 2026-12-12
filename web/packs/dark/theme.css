@@ -1,0 +1,13 @@
+[data-theme="dark"] {
+  --scheme: dark;
+  --bg: #0f1115;
+  --panel: #171a21;
+  --card: #1d212a;
+  --card-edge: #2a303c;
+  --text: #e9ebf1;
+  --muted: #8d95a6;
+  --yes: #3ddc97;
+  --no: #f0787a;
+  --direction: #5aa9ff;
+  --hold: #f2b84b;
+}

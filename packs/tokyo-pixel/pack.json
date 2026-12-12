@@ -1,0 +1,40 @@
+{
+  "id": "tokyo-pixel",
+  "kind": "theme",
+  "names": {
+    "ja": "Tokyo Pixel",
+    "en": "Tokyo Pixel",
+    "zh-CN": "Tokyo Pixel",
+    "ko": "Tokyo Pixel"
+  },
+  "scheme": "dark",
+  "swatch": [
+    "#171a32",
+    "#d986ae",
+    "#8ed5e4",
+    "#efae92",
+    "#2b3050"
+  ],
+  "css": "theme.css",
+  "scene": "scene.js",
+  "voices": "voices.js",
+  "fonts": {
+    "ja": {
+      "name": "DotGothic16",
+      "file": "fonts/dotgothic16.woff2"
+    },
+    "en": {
+      "name": "Silkscreen",
+      "file": "fonts/silkscreen.woff2"
+    },
+    "zh-CN": {
+      "name": "Fusion Pixel",
+      "file": "fonts/fusion-pixel.woff2"
+    },
+    "ko": {
+      "name": "Galmuri",
+      "file": "fonts/galmuri.woff2"
+    }
+  },
+  "titles": {}
+}

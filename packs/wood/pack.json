@@ -1,0 +1,40 @@
+{
+  "id": "wood",
+  "kind": "theme",
+  "names": {
+    "ja": "ウッド",
+    "en": "Wood",
+    "zh-CN": "木纹",
+    "ko": "우드"
+  },
+  "scheme": "light",
+  "swatch": [
+    "#d6ae83",
+    "#fff3db",
+    "#103822",
+    "#591820",
+    "#11334f",
+    "#422b0b"
+  ],
+  "css": "theme.css",
+  "voices": "voices.js",
+  "fonts": {
+    "ja": {
+      "name": "Zen Old Mincho",
+      "file": "fonts/zen-old-mincho.woff2"
+    },
+    "en": {
+      "name": "Fraunces",
+      "file": "fonts/fraunces.woff2"
+    },
+    "zh-CN": {
+      "name": "Noto Serif SC",
+      "file": "fonts/noto-serif-sc.woff2"
+    },
+    "ko": {
+      "name": "Gowun Batang",
+      "file": "fonts/gowun-batang.woff2"
+    }
+  },
+  "titles": {}
+}

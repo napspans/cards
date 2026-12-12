@@ -1,0 +1,22 @@
+{
+  "id": "light",
+  "kind": "theme",
+  "names": {
+    "ja": "ライト",
+    "en": "Light",
+    "zh-CN": "浅色",
+    "ko": "라이트"
+  },
+  "scheme": "light",
+  "swatch": [
+    "#f8f4ea",
+    "#145a40",
+    "#8b2934",
+    "#174c82",
+    "#654600"
+  ],
+  "css": "theme.css",
+  "voices": "voices.js",
+  "fonts": {},
+  "titles": {}
+}

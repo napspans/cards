@@ -1,2 +1,11 @@
-node_modules/
 data/
+/dist/
+last.md
+codex-log.jsonl
+progress.json
+__pycache__/
+node_modules/
+test-results/
+playwright-report/
+.e2e-data/
+.check-data/

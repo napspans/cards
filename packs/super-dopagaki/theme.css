@@ -1,0 +1,185 @@
+@import "./effect.css";
+
+html[data-theme="super-dopagaki"] {
+  --scheme: dark;
+  --bg: #100e10;
+  --panel: #191518;
+  --sheet-raised: #231d21;
+  --card: #151216;
+  --card-tone-top: #201b1f;
+  --card-tone-mid: #151216;
+  --card-tone-bottom: #0f0d10;
+  --card-edge: #a47328;
+  --default-rim: #ffe7a0;
+  --card-gold: linear-gradient(156deg, #fff0b3 0%, #a47328 32%, #6c4716 53%,
+    #f7cc62 72%, #8b5d1c 100%);
+  --card-gloss: linear-gradient(150deg, var(--card-tone-top), var(--card-tone-mid) 38%, var(--card-tone-bottom));
+  --version-two-top: #1c2023;
+  --version-two-mid: #131719;
+  --version-two-bottom: #0e1012;
+  --version-three-top: #221b24;
+  --version-three-mid: #18131b;
+  --version-three-bottom: #100e12;
+  --version-four-top: #241f17;
+  --version-four-mid: #19150f;
+  --version-four-bottom: #11100d;
+  --text: #fff4df;
+  --muted: #b8aaad;
+  --secondary-text: #d9cdd0;
+  --yes: #ffd76a;
+  --no: #ff6877;
+  --direction: #64b9ff;
+  --hold: #52e787;
+  --radius: 5px;
+  --stamp-opacity: 0.82;
+  --stamp-impact-opacity: 1;
+  --shadow-card: 0 5px 8px #000d, 0 16px 28px #000c, inset 0 1px 0 #ffe7a055;
+  --shadow-card-pop: 0 -8px 18px #000d, inset 0 1px 0 #ffe7a055;
+  --shadow-lift: 0 16px 36px #000e, inset 0 1px 0 #ffe7a077;
+}
+
+html[data-theme="super-dopagaki"][data-tone="white"] {
+  --scheme: light;
+  --bg: #fbf5e6;
+  --panel: #fffaf0;
+  --sheet-raised: #fffdf7;
+  --card: #fffdf8;
+  --card-tone-top: #ffffff;
+  --card-tone-mid: #fff8e8;
+  --card-tone-bottom: #f6ead0;
+  --card-edge: #a68b54;
+  --default-rim: #b99551;
+  --card-gold: linear-gradient(156deg, #fff2b0 0%, #d9a21e 30%, #8a5a08 52%,
+    #f2c94c 72%, #a8740f 100%);
+  --version-two-top: #f4fcf8;
+  --version-two-mid: #eaf6ef;
+  --version-two-bottom: #e0eee6;
+  --version-two-rim: #7b9c89;
+  --version-two-tint: #145c50;
+  --version-three-top: #fdf9ff;
+  --version-three-mid: #f5eef9;
+  --version-three-bottom: #eee2f4;
+  --version-three-rim: #a190ad;
+  --version-three-tint: #644481;
+  --version-four-top: #fffaf0;
+  --version-four-mid: #faf0da;
+  --version-four-bottom: #f3e4c6;
+  --version-four-rim: #af935f;
+  --text: #2b1c03;
+  --muted: #7a6640;
+  --secondary-text: #4d3b17;
+  --yes: #b8860b;
+  --no: #d1293d;
+  --direction: #1f6fd1;
+  --hold: #15924a;
+  --yes-ink: #745000;
+  --no-ink: #9c2636;
+  --direction-ink: #185399;
+  --hold-ink: #146033;
+  --offline-bg: #f8e3df;
+  --offline-text: #762433;
+  --toast-bg: #fff4d9;
+  --mini-highlight: #f4e8cf;
+  --struck-text: #852d34;
+  --struck-line: #a23e46;
+  --sticky-top: #fff0ad;
+  --sticky-bottom: #f7dc82;
+  --sticky-text: #3b2a10;
+  --sticky-edge: #d4b76a;
+  --sticky-edge-deep: #b7974c;
+  --sticky-small: #f8e4a0;
+  --tab-top: #f5ead3;
+  --tab-bottom: #e4d2a9;
+  --band-edge: #c9a659;
+  --band-top: #fff0c7;
+  --band-bottom: #e9d19a;
+  --band-rim: #a4864b;
+  --failed-bg: #f8e3df;
+  --failed-text: #862b31;
+  --filled-text: #fffdf8;
+  --bin-line-strength: 75%;
+  --bin-aim-tint: 18%;
+  --bin-pop-tint: 22%;
+  --sticky-placeholder-strength: 85%;
+  --sticky-caption-strength: 85%;
+  --shadow-ink: #52360f;
+  --shadow-soft: 0 2px 5px #8a5a0826, 0 9px 22px #8a5a081a;
+  --shadow-card: 0 5px 10px #8a5a0833, 0 16px 28px #8a5a0833;
+  --shadow-card-pop: 0 -6px 16px #8a5a0833;
+  --shadow-lift: var(--shadow-card);
+  --shadow-toast: var(--shadow-soft);
+  --shadow-sticky: var(--shadow-soft);
+  --shadow-sticky-mini: 0 3px 6px #8a5a0833;
+  --shadow-sticky-pop: var(--shadow-soft);
+  --shadow-sticky-tool: 3px 3px 0 var(--sticky-edge), 6px 6px 0 var(--sticky-edge-deep), 0 8px 14px #8a5a0833;
+  --shadow-sticky-tool-active: 3px 3px 0 var(--sticky-edge-deep), 0 4px 8px #8a5a0833;
+  --shadow-mini: 0 3px 0 var(--card-edge), 0 5px 9px #8a5a0833;
+  --shadow-bundle-card: 0 2px 3px #8a5a0840;
+  --shadow-band: 0 3px 7px #8a5a0833;
+  --shadow-floating: var(--shadow-soft);
+  --shadow-slim-sheet: var(--shadow-soft);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] body {
+  background: radial-gradient(120% 70% at 50% 100%, #ffe9b0 0%, #fff6df 50%, #fbf5e6 100%);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"]
+  :is(.bin, .tool-stamp, .stamp, .answered-info .what, .card .meta-answer, .item .said .reason) {
+  color: color-mix(in srgb, var(--kind) 58%, var(--text));
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] .bar.in-lane .title b,
+[data-theme="super-dopagaki"][data-tone="white"] .remain.in-lane :is(.label:first-child, .num) {
+  color: color-mix(in srgb, var(--lane-color) 58%, var(--text));
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] :is(.pile-tally, .cleared .tally) .yes,
+[data-theme="super-dopagaki"][data-tone="white"] .card .yes-means span {
+  color: var(--yes-ink);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] :is(.pile-tally, .cleared .tally) .no {
+  color: var(--no-ink);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] :is(.pile-tally, .cleared .tally) .hold,
+[data-theme="super-dopagaki"][data-tone="white"] .cleared .again {
+  color: var(--hold-ink);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] :is(.pile-tally, .cleared .tally) .direction,
+[data-theme="super-dopagaki"][data-tone="white"] .cleared .again.reload {
+  color: var(--direction-ink);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"]
+  :is(.bar .icon, .home .total, .pile-group h2, .empty-home, .remain .label, .hint, .notice, .cleared .sub) {
+  color: var(--secondary-text);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] .cleared .again {
+  border-color: currentColor;
+  background: var(--panel);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] .card .ver {
+  color: var(--tint, var(--direction-ink));
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] .card[data-v="4"] {
+  --tint: var(--hold-ink);
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] :is(.why, .kinds) .chip.on {
+  color: color-mix(in srgb, var(--kind, var(--direction)) 58%, var(--text));
+}
+
+[data-theme="super-dopagaki"] :is(.layer, .card-face, .card:not(.top, .flying)) {
+  background: var(--card-gradient, var(--card-gloss)) padding-box, var(--card-gold) border-box;
+  border-color: transparent;
+}
+
+[data-theme="super-dopagaki"] :is(.card.pile-face, .bundle-card) {
+  border-radius: var(--radius);
+}

@@ -1,0 +1,117 @@
+html[data-theme="wood"] {
+  --scheme: light;
+  --bg: #d6ae83;
+  --panel: #f7e5c9;
+  --sheet-raised: #fff3db;
+  --card: #fff3db;
+  --card-edge: #97754d;
+  --default-rim: #f6dfbb;
+  --text: #2c2116;
+  --muted: #43311e;
+  --secondary-text: #493723;
+  --yes: #103822;
+  --no: #591820;
+  --direction: #11334f;
+  --hold: #422b0b;
+  --filled-text: #fff9ed;
+  --offline-bg: #591820;
+  --offline-text: #fff9ed;
+  --toast-bg: #fff3db;
+  --mini-highlight: #f2ddbf;
+  --card-tone-top: #fff3db;
+  --card-tone-mid: #f6e6c9;
+  --card-tone-bottom: #ead5b3;
+  --version-two-top: #f7f3dc;
+  --version-two-mid: #ece9cf;
+  --version-two-bottom: #e4e1c4;
+  --version-two-rim: #b4ad80;
+  --version-two-tint: #2b4d3b;
+  --version-three-top: #faf0ea;
+  --version-three-mid: #f1e2da;
+  --version-three-bottom: #e7d7cd;
+  --version-three-rim: #b79898;
+  --version-three-tint: #593b66;
+  --version-four-top: #fcf0d7;
+  --version-four-mid: #f5e6c4;
+  --version-four-bottom: #ead8ac;
+  --version-four-rim: #ae9265;
+  --struck-text: #712834;
+  --struck-line: #833641;
+  --sticky-top: #f8e6a5;
+  --sticky-bottom: #efd181;
+  --sticky-edge: #ccaf66;
+  --sticky-edge-deep: #ac8a4f;
+  --sticky-small: #f2dc96;
+  --sticky-placeholder-strength: 85%;
+  --sticky-caption-strength: 85%;
+  --tab-top: #e5c799;
+  --tab-bottom: #d9b584;
+  --band-edge: #a98353;
+  --band-top: #eedab3;
+  --band-bottom: #d6b689;
+  --band-rim: #8e6941;
+  --failed-bg: #f4d8ce;
+  --failed-text: #68222b;
+  --radius: 6px;
+  --bin-line-strength: 100%;
+  --bin-aim-tint: 18%;
+  --bin-pop-tint: 22%;
+  --stamp-opacity: 1;
+  --stamp-impact-opacity: 1;
+  --shadow-ink: #422816;
+  --paper-edge: inset 0 -3px 0 #c3a17a, inset 0 1px 0 #fff9ed;
+  --desk-shadow: 0 3px 4px #42281670, 0 12px 22px #42281666;
+  --shadow-card: var(--paper-edge), var(--desk-shadow);
+  --shadow-card-pop: var(--paper-edge), 0 5px 20px #42281680;
+  --shadow-lift: var(--paper-edge), 0 16px 32px #42281680;
+  --shadow-toast: var(--desk-shadow);
+  --shadow-sticky: var(--desk-shadow);
+  --shadow-sticky-pop: var(--desk-shadow);
+  --shadow-floating: var(--desk-shadow);
+  --shadow-slim-sheet: 0 -6px 24px #42281666;
+  --font-locale: Georgia, "Times New Roman", serif;
+  background-image:
+    radial-gradient(ellipse 76px 15px at 24% 29%, #c39a73 2%, #cda37a 12%, transparent 20%, #c9a079 29%, transparent 36%, #d3aa81 48%, transparent 68%),
+    radial-gradient(ellipse 50px 11px at 79% 72%, #c39a73 3%, transparent 20%, #c9a079 33%, transparent 41%, #d3aa81 52%, transparent 74%),
+    repeating-linear-gradient(0deg, #c39a73 0 1px, #e2bb91 1px 3px, transparent 3px 93px, #d0a67b 93px 96px),
+    repeating-linear-gradient(1deg, transparent 0 3px, #c9a079 4px, transparent 5px 8px, #e2ba91 9px 10px);
+}
+
+html[data-theme="wood"] body {
+  background: transparent;
+}
+
+html[data-theme="wood"]:lang(ja) {
+  --font-locale: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
+
+html[data-theme="wood"]:lang(zh-CN) {
+  --font-locale: "Songti SC", SimSun, "Noto Serif SC", serif;
+}
+
+html[data-theme="wood"]:lang(ko) {
+  --font-locale: "AppleMyungjo", Batang, "Noto Serif KR", serif;
+}
+
+[data-theme="wood"] :is(.bin, .bar.in-lane) {
+  --bg: #f2ddbf;
+}
+
+[data-theme="wood"] .bar.in-lane {
+  box-shadow: var(--shadow-lane-offset) var(--lane-color);
+}
+
+[data-theme="wood"] :is(.card.pile-face, .bundle-card) {
+  border-radius: var(--radius);
+}
+
+[data-theme="wood"] :is(.card:not(:has(.card-face)), .card-face, .layer) {
+  background-image:
+    repeating-linear-gradient(129deg, #fff9ed44 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(29deg, transparent 0 3px, #fff9ed33 3px 4px, transparent 4px 7px),
+    var(--card-gradient, linear-gradient(150deg, var(--card-tone-top), var(--card-tone-mid) 36%, var(--card-tone-bottom)));
+}
+
+[data-theme="wood"] :is(.card, .card-front)::before {
+  background-image: none;
+}

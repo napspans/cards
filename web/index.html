@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>スワイプ承認君</title>
+  <meta name="claude:search" content="カードを 1 枚ずつ上下左右にスワイプして、承認・否認・方向は合ってる・保留で答える山札のアプリ。答えたカードは向きごとの山札に溜まり、付箋で一言を残せる。ダークの画面で、流しきると完了のスタンプが押される。">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="スワイプ承認君">
+  <script src="js/initial-settings.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="packs/dark/theme.css">
+  <link rel="stylesheet" href="packs/light/theme.css">
+</head>
+<body>
+  <div id="offline" class="offline" hidden></div>
+  <main id="app"></main>
+  <div id="fly-layer" class="fly-layer"></div>
+  <div id="sheet-root"></div>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "cards",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests-js/cards.test.js tests-js/notify.test.js tests-js/regen.test.js tests-js/sample.test.js tests-js/lock.test.js tests-js/i18n.test.js tests-js/packs.test.js tests-js/packs-cli.test.js tests-js/artifact.test.js tests-js/haptics.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "super-dopagaki",
+  "kind": "theme",
+  "names": {
+    "ja": "スーパードパガキ仕様",
+    "en": "Overdrive Effects",
+    "zh-CN": "超燃特效",
+    "ko": "초강력 연출"
+  },
+  "scheme": "light",
+  "swatch": [
+    "#fbf5e6",
+    "#fffdf8",
+    "#b8860b",
+    "#d1293d",
+    "#1f6fd1",
+    "#15924a"
+  ],
+  "css": "theme.css",
+  "effect": "effect.js",
+  "titles": {
+    "yes": {
+      "ja": "titles/ja/yes.webp",
+      "en": "titles/en/yes.webp",
+      "zh-CN": "titles/zh-CN/yes.webp",
+      "ko": "titles/ko/yes.webp"
+    },
+    "no": {
+      "ja": "titles/ja/no.webp",
+      "en": "titles/en/no.webp",
+      "zh-CN": "titles/zh-CN/no.webp",
+      "ko": "titles/ko/no.webp"
+    },
+    "hold": {
+      "ja": "titles/ja/hold.webp",
+      "en": "titles/en/hold.webp",
+      "zh-CN": "titles/zh-CN/hold.webp",
+      "ko": "titles/ko/hold.webp"
+    },
+    "direction": {
+      "ja": "titles/ja/direction.webp",
+      "en": "titles/en/direction.webp",
+      "ko": "titles/ko/direction.webp"
+    },
+    "open": {
+      "ja": "titles/ja/open.webp",
+      "en": "titles/en/open.webp",
+      "zh-CN": "titles/zh-CN/open.webp",
+      "ko": "titles/ko/open.webp"
+    },
+    "insert": {
+      "ja": "titles/ja/insert.webp",
+      "en": "titles/en/insert.webp",
+      "zh-CN": "titles/zh-CN/insert.webp",
+      "ko": "titles/ko/insert.webp"
+    },
+    "last": {
+      "ja": "titles/ja/last.webp",
+      "en": "titles/en/last.webp",
+      "zh-CN": "titles/zh-CN/last.webp",
+      "ko": "titles/ko/last.webp"
+    },
+    "sticky": {
+      "ja": "titles/ja/sticky.webp"
+    },
+    "clear": {
+      "ja": "titles/ja/clear.webp",
+      "en": "titles/en/clear.webp",
+      "zh-CN": "titles/zh-CN/clear.webp",
+      "ko": "titles/ko/clear.webp"
+    }
+  }
+}

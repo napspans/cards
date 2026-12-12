@@ -1,0 +1,240 @@
+html[data-theme="tokyo-pixel"] {
+  --pixel-ink: #141526;
+  --pixel-sky: #171a32;
+  --pixel-deep: #202541;
+  --pixel-facade: #2b3050;
+  --pixel-violet: #353458;
+  --pixel-rail: #3b4664;
+  --pixel-muted: #a8afcb;
+  --pixel-text: #eee3d9;
+  --pixel-pink: #d986ae;
+  --pixel-pink-shade: #633e65;
+  --pixel-aqua: #8ed5e4;
+  --pixel-aqua-shade: #38596c;
+  --pixel-peach: #efae92;
+  --pixel-green: #91d28d;
+  --pixel-red: #f59499;
+  --pixel-amber: #e9c278;
+
+  --bg: var(--pixel-sky);
+  --panel: var(--pixel-deep);
+  --sheet-raised: var(--panel);
+  --card: var(--pixel-facade);
+  --card-edge: var(--pixel-aqua-shade);
+  --default-rim: var(--pixel-aqua);
+  --text: var(--pixel-text);
+  --muted: var(--pixel-muted);
+  --secondary-text: var(--pixel-text);
+  --yes: var(--pixel-green);
+  --no: var(--pixel-red);
+  --hold: var(--pixel-amber);
+  --direction: var(--pixel-aqua);
+  --filled-text: var(--pixel-ink);
+  --offline-bg: var(--no);
+  --offline-text: var(--filled-text);
+  --toast-bg: var(--panel);
+  --mini-highlight: var(--pixel-rail);
+  --version-two-top: var(--pixel-deep);
+  --version-two-rim: var(--pixel-aqua);
+  --version-two-tint: var(--pixel-aqua);
+  --version-three-top: var(--pixel-violet);
+  --version-three-rim: var(--pixel-pink);
+  --version-three-tint: var(--pixel-pink);
+  --version-four-top: var(--pixel-deep);
+  --version-four-rim: var(--pixel-peach);
+  --struck-text: var(--no);
+  --struck-line: var(--no);
+  --sticky-top: var(--pixel-peach);
+  --sticky-text: var(--pixel-ink);
+  --sticky-edge: var(--pixel-pink-shade);
+  --sticky-edge-deep: var(--pixel-ink);
+  --sticky-small: var(--sticky-top);
+  --sticky-placeholder-strength: 100%;
+  --sticky-caption-strength: 100%;
+  --tab-top: var(--pixel-aqua-shade);
+  --band-edge: var(--pixel-pink-shade);
+  --band-top: var(--pixel-peach);
+  --band-rim: var(--pixel-pink-shade);
+  --failed-bg: var(--pixel-deep);
+  --failed-text: var(--no);
+  --mask-ink: var(--pixel-ink);
+  --shadow-ink: var(--pixel-ink);
+  --font-locale: ui-monospace, monospace;
+  --stamp-opacity: 1;
+  --stamp-impact-opacity: 1;
+  --bin-pop-tint: 0%;
+  --radius: 0;
+  --radius-2px: 0;
+  --radius-4px: 0;
+  --radius-5px: 0;
+  --radius-6px: 0;
+  --radius-7px: 0;
+  --radius-8px: 0;
+  --radius-10px: 0;
+  --radius-12px: 0;
+  --radius-14px: 0;
+  --radius-16px: 0;
+  --radius-18px: 0;
+  --radius-20px: 0;
+  --radius-999px: 0;
+  --radius-10cqw: 0;
+  --radius-9cqw: 0;
+  --radius-50-percent: 0;
+  --radius-seal: 0;
+
+  --pixel-step: polygon(
+    0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px),
+    2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+  --pixel-shadow: 3px 3px 0 var(--pixel-ink);
+  --pixel-card-edge: inset 0 2px 0 var(--card-rim, var(--default-rim)),
+    inset 2px 0 0 var(--pixel-aqua-shade),
+    inset -2px -3px 0 var(--pixel-pink-shade);
+  --shadow-card: var(--pixel-card-edge);
+  --shadow-card-pop: var(--pixel-card-edge);
+  --shadow-lift: var(--pixel-card-edge);
+  --shadow-hint: var(--pixel-card-edge);
+  --shadow-toast: var(--pixel-shadow);
+  --shadow-sticky-tool: 3px 3px 0 var(--sticky-edge), 6px 6px 0 var(--sticky-edge-deep);
+  --shadow-sticky-tool-active: var(--pixel-shadow);
+  --shadow-sticky: var(--pixel-shadow);
+  --shadow-sticky-mini: var(--pixel-shadow);
+  --shadow-sticky-pop: var(--pixel-shadow);
+  --shadow-mini: 2px 2px 0 var(--pixel-ink);
+  --shadow-bundle-card: var(--shadow-mini);
+  --shadow-band: var(--shadow-mini);
+  --shadow-floating: var(--pixel-shadow);
+  --shadow-slim-sheet: 0 -3px 0 var(--pixel-ink);
+  --shadow-open-tab: inset 0 2px 0 var(--pixel-aqua);
+}
+
+[data-theme="tokyo-pixel"] body {
+  isolation: isolate;
+}
+
+[data-theme="tokyo-pixel"] .tokyo-pixel-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+[data-theme="tokyo-pixel"] :is(.bar, .bar.in-lane, .remain, .pile-group h2, .home h1, .home .total, .empty-home) {
+  background: var(--bg);
+}
+
+[data-theme="tokyo-pixel"] :is(.pile-group h2, .home h1, .home .total) {
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 4px;
+}
+
+[data-theme="tokyo-pixel"] .bar.in-lane {
+  box-shadow: var(--shadow-lane-offset) var(--lane-color);
+}
+
+[data-theme="tokyo-pixel"] :is(
+  .cleared :is(.big, .sub, .tally, .again), .tool-stamp-face, .stamp, .bin,
+  .card .yes-means, .ver, .answered-info, .chip.on
+) {
+  background: var(--panel);
+}
+
+[data-theme="tokyo-pixel"] .bin {
+  border-color: var(--kind);
+}
+
+[data-theme="tokyo-pixel"] .bin:is(.aim, .pop) {
+  background: var(--bg);
+}
+
+[data-theme="tokyo-pixel"] :is(.progress i, .edge) {
+  background: var(--kind, var(--direction));
+}
+
+[data-theme="tokyo-pixel"] :is(.mini-card, .bundle-card) {
+  background: var(--mini-highlight);
+  border-color: var(--kind, var(--card-edge));
+}
+
+[data-theme="tokyo-pixel"] :is(.layer, .card:not(.top, .flying), .card-face) {
+  background: var(--pixel-card-fill, var(--card));
+}
+
+[data-theme="tokyo-pixel"] .layer {
+  opacity: 1;
+}
+
+[data-theme="tokyo-pixel"] :is(.layer, .card-face, .card:not(.top, .flying, .under), .answer-stamp-ink) {
+  clip-path: var(--pixel-step);
+}
+
+[data-theme="tokyo-pixel"] .card[data-v="2"] {
+  --pixel-card-fill: var(--version-two-top);
+}
+
+[data-theme="tokyo-pixel"] .card[data-v="3"] {
+  --pixel-card-fill: var(--version-three-top);
+}
+
+[data-theme="tokyo-pixel"] .card[data-v="4"] {
+  --pixel-card-fill: var(--version-four-top);
+}
+
+[data-theme="tokyo-pixel"] :is(.card, .card-front)::before {
+  display: none;
+}
+
+[data-theme="tokyo-pixel"] .pile:active .pile-picture {
+  filter: none;
+}
+
+[data-theme="tokyo-pixel"] .card.dragging .card-front {
+  box-shadow: inset 0 2px 0 var(--kind, var(--default-rim)), inset -2px -3px 0 var(--pixel-pink-shade);
+}
+
+[data-theme="tokyo-pixel"] .card.scrolls .card-front > .card-body {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+[data-theme="tokyo-pixel"] .card-back .card-actions {
+  background: var(--pixel-card-fill, var(--card));
+}
+
+[data-theme="tokyo-pixel"] :is(.tool-sticky, .sticky, .note.sticky-edit, .mini-note, .note-pop) {
+  background: var(--sticky-top);
+}
+
+[data-theme="tokyo-pixel"] .tool-stamp::before {
+  background: var(--tab-top);
+  clip-path: var(--pixel-step);
+}
+
+[data-theme="tokyo-pixel"] :is(.answer-stamp-ink, .bundle-stamp) {
+  background: var(--panel);
+  box-shadow: inset 3px 0 0 var(--pixel-pink-shade);
+}
+
+[data-theme="tokyo-pixel"] .cleared .again {
+  border-color: var(--hold);
+}
+
+[data-theme="tokyo-pixel"] .cleared .again.reload {
+  border-color: var(--direction);
+}
+
+[data-theme="tokyo-pixel"] .bundle-band {
+  background: var(--band-top);
+}
+
+[data-theme="tokyo-pixel"] .sheet-back {
+  background: var(--pixel-ink);
+}
+

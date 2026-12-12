@@ -1,0 +1,330 @@
+.cards-hype {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  pointer-events: none;
+  --hype-metal: linear-gradient(177deg, #fffce9 8%, #ffe775 19%, #f68ab7 34%, #a885ff 48%,
+    #7deeff 54%, #f8ffec 60%, #faab42 77%, #fff0ad 89%);
+  --hype-backing: #61214e;
+  --hype-edge: #fff1ab;
+  --hype-font-system: "Arial Black", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+    "Microsoft YaHei", "Malgun Gothic", system-ui, sans-serif;
+  perspective: 700px;
+  isolation: isolate;
+}
+
+.hype-burst,
+.hype-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hype-burst {
+  z-index: 2;
+}
+
+.hype-stage {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.hype-card-rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--hype-ember);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0.44rem var(--hype-ember), 0 0 0.66rem var(--hype-ember),
+    0 0 1.35rem color-mix(in srgb, var(--hype-accent) 65%, transparent);
+}
+
+.hype-title {
+  --hype-image-width: 72vw;
+  --hype-image-height: 36vh;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  width: min(94vw, 68rem);
+  font: 900 clamp(1.65rem, 7vmin, 5rem) / 1.12 var(--hype-font-system);
+  letter-spacing: 0.035em;
+  overflow-wrap: anywhere;
+  animation: hype-letter-in var(--hype-duration) both;
+}
+
+.cards-hype[data-tier="3"] .hype-title,
+.cards-hype[data-tier="4"] .hype-title,
+.cards-hype[data-tier="5"] .hype-title {
+  --hype-image-width: 94vw;
+  --hype-image-height: 48vh;
+  font-size: clamp(2.5rem, 12vmin, 8.8rem);
+}
+
+.cards-hype[data-tier="5"] .hype-title {
+  font-size: clamp(3.5rem, 21vmin, 16rem);
+}
+
+.cards-hype[data-tier="5"] .hype-title:lang(en) {
+  font-size: min(14vmin, 10.8rem);
+}
+
+.hype-title:lang(en) {
+  font-stretch: condensed;
+  letter-spacing: -0.035em;
+}
+
+.hype-title img {
+  display: block;
+  max-width: min(100%, var(--hype-image-width));
+  max-height: var(--hype-image-height);
+}
+
+.hype-lettering {
+  position: relative;
+  max-width: 100%;
+  padding: 0.09em 0.15em 0.16em;
+}
+
+.hype-lettering::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: var(--hype-backing);
+  -webkit-text-stroke: 0.13em var(--hype-ink);
+  text-shadow: 0 0.04em var(--hype-backing), 0 0.08em var(--hype-backing),
+    0 0.12em var(--hype-backing), 0 0.16em var(--hype-ink),
+    0 0.2em var(--hype-ink), 0 0.24em 0.11em var(--hype-ink), 0 0 0.26em var(--hype-accent);
+}
+
+.hype-face {
+  position: relative;
+  display: block;
+  background: var(--hype-metal);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.022em var(--hype-edge);
+  filter: drop-shadow(0 0.033em 0 var(--hype-backing));
+}
+
+.hype-face::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-text);
+  background: linear-gradient(112deg, transparent 43%, #ffe0a04d 47%, #fffefa 50%,
+    #ffeebaa6 52%, transparent 57%) 100% 0 / 260% 100% no-repeat;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  animation: hype-mirror var(--hype-duration) linear both;
+}
+
+.cards-hype[data-flash="soft"] .hype-face::after {
+  opacity: 0.38;
+}
+
+.cards-hype[data-gold] {
+  --hype-metal: linear-gradient(177deg, #fff7cb 8%, #ffe080 23%, #b97717 47%,
+    #fff6b5 51%, #f3bd39 65%, #a75b0d 86%, #ffe38c 96%);
+  --hype-backing: #78420f;
+  --hype-edge: #ffedaa;
+}
+
+.cards-hype[data-gold] .hype-lettering::before {
+  text-shadow: 0 0.04em var(--hype-backing), 0 0.08em var(--hype-backing),
+    0 0.12em var(--hype-backing), 0 0.16em var(--hype-ink), 0 0.2em var(--hype-ink),
+    0 0.24em 0.11em var(--hype-ink), 0 0.26em #c08024;
+}
+
+.cards-hype[data-tier="1"] .hype-title {
+  --hype-image-width: min(44vw, 16rem);
+  --hype-image-height: 22vh;
+  font-size: clamp(1.25rem, 5.2vmin, 3.6rem);
+}
+
+.hype-cutin {
+  position: absolute;
+  width: 146%;
+  height: clamp(5rem, 23vmin, 20rem);
+  transform: rotate(-13deg);
+  background: linear-gradient(98deg, transparent 9%, var(--hype-ink) 22% 78%, transparent 91%);
+  animation: hype-slice var(--hype-duration) both;
+}
+
+.hype-cutin-rails {
+  position: absolute;
+  inset: 8% 4%;
+  background:
+    repeating-linear-gradient(116deg, transparent 0 22px, color-mix(in srgb, var(--hype-rim) 19%, transparent) 23px 26px, transparent 27px 64px),
+    linear-gradient(90deg, transparent, var(--hype-accent), var(--hype-rim), transparent) top / 100% 3px no-repeat,
+    linear-gradient(90deg, transparent, var(--hype-rim), var(--hype-accent), transparent) bottom / 100% 3px no-repeat;
+  border-block: 1px solid color-mix(in srgb, var(--hype-accent) 50%, transparent);
+  box-shadow: 0 0 1.4rem color-mix(in srgb, var(--hype-accent) 30%, transparent);
+}
+
+.hype-prop {
+  position: absolute;
+  top: 17%;
+  width: min(85vw, 49rem);
+  height: clamp(5rem, 19vmin, 14rem);
+  clip-path: polygon(0 30%, 12% 0, 88% 0, 100% 30%, 95% 62%, 71% 72%,
+    58% 100%, 42% 100%, 29% 72%, 5% 62%);
+  background: linear-gradient(167deg, var(--hype-ink) 10%, var(--hype-rim) 22%, var(--hype-shade) 33%,
+    var(--hype-ink) 48%, var(--hype-accent) 50%, var(--hype-shade) 59%, var(--hype-ink) 75%);
+  animation: hype-drop var(--hype-duration) both;
+}
+
+.hype-prop-inset {
+  position: absolute;
+  inset: 11% 8% 25%;
+  clip-path: polygon(0 28%, 7% 0, 93% 0, 100% 28%, 90% 63%, 57% 77%, 50% 100%, 43% 77%, 10% 63%);
+  background: repeating-linear-gradient(110deg, var(--hype-shade) 0 9px, var(--hype-ink) 10px 16px);
+}
+
+.hype-prop-core {
+  position: absolute;
+  inset: 12% 37% 18%;
+  clip-path: polygon(12% 0, 88% 0, 100% 33%, 50% 100%, 0 33%);
+  background: linear-gradient(153deg, var(--hype-rim), var(--hype-shade) 32%, var(--hype-ink) 50%, var(--hype-accent) 52%, var(--hype-shade) 74%);
+}
+
+.cards-hype[data-tier="5"] .hype-stage {
+  animation: hype-perspective var(--hype-duration) both;
+}
+
+.cards-hype[data-tier="5"] {
+  --hype-prism: linear-gradient(112deg, #ff79ab, #ffad68, #ffe088, #9bea9c, #85e7ff,
+    #b29bff, #ff79ab, #ffad68, #ffe088);
+}
+
+.cards-hype[data-tier="5"] .hype-burst {
+  z-index: 0;
+}
+
+.cards-hype[data-tier="5"] .hype-lettering::after {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  content: attr(data-text);
+  color: transparent;
+  background: var(--hype-prism) 0 0 / 225% 100%;
+  background-clip: text;
+  transform: translateY(0.061em) scale(1.025);
+  filter: drop-shadow(0 0 0.055em #b29bff);
+  animation: hype-prism-travel var(--hype-duration) linear both;
+}
+
+.cards-hype[data-tier="5"] .hype-face {
+  z-index: 1;
+}
+
+.cards-hype[data-tier="5"] .hype-cutin {
+  height: clamp(8rem, 34vmin, 28rem);
+  background: linear-gradient(98deg, transparent, #1810289e 24% 76%, transparent);
+}
+
+.hype-gold-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #ffd160;
+  opacity: 0;
+}
+
+.cards-hype[data-flash="strong"] .hype-gold-wash {
+  animation: hype-gold-wash 650ms ease-out both;
+}
+
+html[data-theme="super-dopagaki"] body {
+  isolation: isolate;
+}
+
+.hype-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] .hype-background {
+  opacity: 0.6;
+}
+
+[data-theme="super-dopagaki"][data-tone="white"] .hype-title img {
+  filter: drop-shadow(0 1px 1px #4d2b08bf) drop-shadow(0 3px 6px #4d2b0866);
+}
+
+.cards-hype[data-motion="reduced"] :is(.hype-stage, .hype-title) {
+  animation: none;
+}
+
+.cards-hype[data-motion="reduced"] .hype-face::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards-hype :is(.hype-stage, .hype-title) {
+    animation: none;
+  }
+
+  .cards-hype :is(.hype-cutin, .hype-prop) {
+    display: none;
+  }
+
+  .cards-hype .hype-face::after {
+    display: none;
+  }
+
+  .cards-hype[data-tier="5"] .hype-lettering::after {
+    animation: none;
+  }
+}
+
+@keyframes hype-prism-travel {
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+
+@keyframes hype-gold-wash {
+  0% { opacity: 0; }
+  18% { opacity: 0.32; }
+  100% { opacity: 0; }
+}
+
+@keyframes hype-mirror {
+  0%, 17% { background-position: 100% 0; }
+  59%, 100% { background-position: 0 0; }
+}
+
+@keyframes hype-letter-in {
+  0% { transform: scale(0.72); opacity: 0; }
+  17% { transform: scale(1.1); opacity: 1; }
+  28%, 76% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.025); opacity: 0; }
+}
+
+@keyframes hype-slice {
+  0% { transform: translateX(-102%) rotate(-13deg); opacity: 0; }
+  17%, 75% { transform: translateX(0) rotate(-13deg); opacity: 0.9; }
+  100% { transform: translateX(30%) rotate(-13deg); opacity: 0; }
+}
+
+@keyframes hype-drop {
+  0% { transform: translateY(-150%); opacity: 1; }
+  17% { transform: translateY(5%); }
+  24%, 73% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-24%); opacity: 0; }
+}
+
+@keyframes hype-perspective {
+  0% { transform: translateZ(-78px) rotateX(-16deg); }
+  20% { transform: translateZ(30px) rotateX(9deg); }
+  52%, 100% { transform: translateZ(0) rotateX(0); }
+}

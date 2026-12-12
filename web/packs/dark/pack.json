@@ -1,0 +1,22 @@
+{
+  "id": "dark",
+  "kind": "theme",
+  "names": {
+    "ja": "ダーク",
+    "en": "Dark",
+    "zh-CN": "深色",
+    "ko": "다크"
+  },
+  "scheme": "dark",
+  "swatch": [
+    "#0f1115",
+    "#3ddc97",
+    "#f0787a",
+    "#5aa9ff",
+    "#f2b84b"
+  ],
+  "css": "theme.css",
+  "voices": null,
+  "fonts": {},
+  "titles": {}
+}

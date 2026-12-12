@@ -1,0 +1,38 @@
+html {
+  color-scheme: var(--scheme);
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 16px;
+  font-family: var(--font-detail);
+  line-height: 1.6;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  border: 1px solid var(--card-edge);
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 14px;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  color: var(--direction);
+}
+
+code {
+  background: var(--card);
+  padding: 1px 4px;
+  border-radius: var(--radius-4px);
+}

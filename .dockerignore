@@ -1,0 +1,9 @@
+data
+tests
+__pycache__
+*.md
+!packs/README.md
+!packs/**/*.md
+*.jsonl
+progress.json
+systemd

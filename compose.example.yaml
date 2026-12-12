@@ -1,0 +1,25 @@
+services:
+  cards-full:
+    build:
+      context: .
+      target: full
+    ports:
+      - "127.0.0.1:8790:8790"
+    volumes:
+      - cards-full-data:/data
+
+  cards-with-mounted-packs:
+    build:
+      context: .
+      target: core
+    environment:
+      CARDS_PACKS_DIR: /dlc
+    ports:
+      - "127.0.0.1:8791:8790"
+    volumes:
+      - cards-mounted-data:/data
+      - ./packs:/dlc:ro
+
+volumes:
+  cards-full-data:
+  cards-mounted-data:
