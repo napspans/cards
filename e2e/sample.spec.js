@@ -97,6 +97,48 @@ test("ホームは引いた距離で更新を決め、失敗しても今の一�
   await expect(indicator).toHaveCount(0);
 });
 
+test("ホームは上のバーからも引け、引いている間は山札の並びが指について下へずれる", async function ({ page }) {
+  await page.goto("/");
+  await expect(sampleTile(page)).toBeVisible();
+  const home = page.locator(".home");
+  const response = page.waitForResponse("**/api/piles");
+  await pullDown(page, page.locator("#app > .bar"), 164, async function () {
+    await expect(page.locator(".pull-refresh")).toHaveText("離して更新");
+    const shift = await home.evaluate(function (node) {
+      return new DOMMatrix(getComputedStyle(node).transform).m42;
+    });
+    expect(shift).toBeGreaterThan(60);
+  });
+  expect((await response).ok()).toBe(true);
+  await expect(page.locator(".pull-refresh")).toHaveCount(0);
+  await expect.poll(async function () {
+    return page.locator(".home").evaluate(function (node) {
+      return getComputedStyle(node).transform;
+    });
+  }).toBe("none");
+});
+
+test("ホームを下へスクロールしているときは、引いても更新しない", async function ({ page }) {
+  await page.goto("/");
+  await expect(sampleTile(page)).toBeVisible();
+  const home = page.locator(".home");
+  await home.evaluate(function (node) {
+    const filler = document.createElement("div");
+    filler.style.height = "2000px";
+    node.append(filler);
+    node.scrollTop = 300;
+  });
+  let reads = 0;
+  await page.route("**/api/piles", async function (route) {
+    reads += 1;
+    await route.continue();
+  });
+  await pullDown(page, home, 164);
+  await page.waitForTimeout(300);
+  expect(reads).toBe(0);
+  await expect(page.locator(".pull-refresh")).toHaveCount(0);
+});
+
 test("カードを下に引くと保留になり、上のバーから引くと山札が更新される", async function ({ page, request }) {
   await openSample(page);
   const indicator = page.locator(".pull-refresh");

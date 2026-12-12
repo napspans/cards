@@ -6,10 +6,12 @@ import { el, toast } from "./tools.js";
 const threshold = 70;
 const notch = 14;
 const limit = 92;
+const holdDistance = 48;
 
 export function attachPullRefresh(refresh) {
   let gesture;
   let refreshing = false;
+  let baseTop;
   const indicator = el("div", "pull-refresh");
   const ring = el("span", "pull-refresh-ring");
   const label = el("span", "pull-refresh-label");
@@ -22,14 +24,18 @@ export function attachPullRefresh(refresh) {
     if (refreshing || event.touches.length !== 1 || blocked()) {
       return;
     }
-    const surface = state.pile ? state.deckRefs?.bar : event.target.closest(".home");
-    if (!surface?.contains(event.target) || (!state.pile && surface.scrollTop > 0)) {
+    const home = !state.pile;
+    const surface = home ? app.querySelector(".home") : state.deckRefs?.bar;
+    if (!surface || (!home && !surface.contains(event.target))) {
       return;
     }
     const touch = event.touches[0];
+    if (!surface.style.transform) {
+      baseTop = surface.getBoundingClientRect().top;
+    }
     gesture = {
       id: touch.identifier, x: touch.clientX, y: touch.clientY,
-      surface, pulling: false, reached: 0, distance: 0
+      surface, home, pulling: false, reached: 0, distance: 0
     };
   }, { passive: true });
 
@@ -43,17 +49,27 @@ export function attachPullRefresh(refresh) {
       reset();
       return;
     }
+    if (!gesture.pulling && gesture.home && surface.scrollTop > 0) {
+      gesture.x = touch.clientX;
+      gesture.y = touch.clientY;
+      return;
+    }
     const dx = Math.abs(touch.clientX - x);
     const dy = touch.clientY - y;
     if (!event.cancelable) {
-      reset();
+      if (!gesture.home || gesture.pulling) {
+        reset();
+      }
       return;
     }
     if (!gesture.pulling) {
       if (Math.max(dx, Math.abs(dy)) < 6) {
         return;
       }
-      if (dy <= dx || (!state.pile && surface.scrollTop > 0)) {
+      if (dy <= dx) {
+        if (gesture.home && dy > 0) {
+          return;
+        }
         reset();
         return;
       }
@@ -68,6 +84,9 @@ export function attachPullRefresh(refresh) {
       tick();
     }
     gesture.reached = Math.max(gesture.reached, distance);
+    if (gesture.home) {
+      follow(surface, distance);
+    }
     show(surface, distance);
   }, { passive: false });
 
@@ -77,11 +96,16 @@ export function attachPullRefresh(refresh) {
       return;
     }
     event.preventDefault();
-    const { distance, surface } = gesture;
+    const { distance, surface, home } = gesture;
     gesture = undefined;
     if (distance <= threshold || blocked() || !surface.isConnected) {
+      settle(surface, 0);
       reset();
       return;
+    }
+    if (home) {
+      settle(surface, holdDistance);
+      show(surface, holdDistance);
     }
     const route = state.routeNumber;
     refreshing = true;
@@ -98,10 +122,16 @@ export function attachPullRefresh(refresh) {
       }
     } finally {
       refreshing = false;
+      settle(app.querySelector(".home"), 0);
       reset();
     }
   }, { passive: false });
-  app.addEventListener("touchcancel", reset);
+  app.addEventListener("touchcancel", function () {
+    if (gesture?.home) {
+      settle(gesture.surface, 0);
+    }
+    reset();
+  });
   window.addEventListener("hashchange", reset);
 
   function blocked() {
@@ -117,8 +147,28 @@ export function attachPullRefresh(refresh) {
     }
   }
 
+  function follow(surface, distance) {
+    surface.style.transition = "none";
+    surface.style.transform = distance ? "translateY(" + distance + "px)" : "";
+  }
+
+  function settle(surface, distance) {
+    if (!surface?.isConnected || !surface.style.transform) {
+      return;
+    }
+    surface.style.transition = "transform 0.22s cubic-bezier(0.2, 0.85, 0.3, 1)";
+    surface.style.transform = distance ? "translateY(" + distance + "px)" : "";
+    if (!distance) {
+      surface.addEventListener("transitionend", function () {
+        if (!surface.style.transform) {
+          surface.style.transition = "";
+        }
+      }, { once: true });
+    }
+  }
+
   function show(surface, distance) {
-    const at = surface.getBoundingClientRect().top;
+    const at = baseTop ?? surface.getBoundingClientRect().top;
     indicator.style.top = at + "px";
     indicator.style.setProperty("--pull-distance", distance + "px");
     ring.style.setProperty("--pull-fill", Math.min(1, distance / threshold) + "turn");
