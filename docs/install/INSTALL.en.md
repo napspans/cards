@@ -6,6 +6,21 @@ There are three ways to run Cards. Each lets you try it with a sample deck of 10
 
 ## 1. Run with Node.js
 
+### Run in one line with npx
+
+You need Node.js 20 or later. You can run it without cloning the repository.
+
+```sh
+npx -p github:napspans/cards cards --data-dir ./data sample
+npx -p github:napspans/cards cards-server 127.0.0.1:8790 ./data
+```
+
+- `cards` is the CLI for adding and retrieving cards, and `cards-server` is the page server.
+- Always specify the card folder (`./data`). If you omit it, cards are stored in npx's temporary folder.
+- `cards --data-dir ./data sample` loads the sample deck.
+
+### Run from a local clone
+
 You need Node.js 20 or later. Cards uses no external packages. You only need `npm install` to run the tests.
 
 ```sh

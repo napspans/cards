@@ -6,6 +6,21 @@
 
 ## 1. Node.js로 실행
 
+### npx로 한 줄에 실행
+
+Node.js 20 이상이 필요합니다. 저장소를 내려받지 않고 실행할 수 있습니다.
+
+```sh
+npx -p github:napspans/cards cards --data-dir ./data sample
+npx -p github:napspans/cards cards-server 127.0.0.1:8790 ./data
+```
+
+- `cards`는 카드를 넣고 가져오는 CLI이고, `cards-server`는 페이지 서버입니다.
+- 카드 저장 위치(`./data`)는 매번 지정하세요. 생략하면 npx의 임시 폴더에 저장됩니다.
+- `cards --data-dir ./data sample`로 예시 카드 묶음을 넣습니다.
+
+### 저장소를 내려받아 실행
+
 Node.js 20 이상이 필요합니다. 외부 패키지는 사용하지 않으며, `npm install`은 테스트를 실행할 때만 필요합니다.
 
 ```sh

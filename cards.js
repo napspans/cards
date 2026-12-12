@@ -1,5 +1,6 @@
-
+#!/usr/bin/env node
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { CardError, MAX_EXPLANATIONS, MAX_REGENERATIONS, regenerationMode, requireText } from "./lib/cards.js";
 import { isMain } from "./lib/entry.js";
 import { addPack, installedPacks, removePack, resolvePacksDir } from "./lib/packs.js";
@@ -68,10 +69,10 @@ options:
   --data-dir フォルダ
   --project PROJECT
   --session SESSION`,
-  sample: `usage: cards.js sample [-h] [--data-dir フォルダ] ファイル
+  sample: `usage: cards.js sample [-h] [--data-dir フォルダ] [ファイル]
 
 positional arguments:
-  ファイル
+  ファイル           省くと同梱の sample.json
 
 options:
   -h, --help       show this help message and exit
@@ -149,13 +150,15 @@ function parse(argv) {
       positionals.push(arg);
     }
   }
-  const needsPositional = ["push", "sample", "add", "remove"].includes(command);
-  if (!command || positionals.length !== Number(needsPositional) ||
+  const needsPositional = ["push", "add", "remove"].includes(command);
+  const allowed = command === "sample" ? positionals.length <= 1 : positionals.length === Number(needsPositional);
+  if (!command || !allowed ||
       (Object.hasOwn(COMMAND_OPTIONS[command], "--project") &&
        (!Object.hasOwn(values, "--project") || !Object.hasOwn(values, "--session")))) {
     throw new CardError(ARG_ERROR);
   }
-  return { command, file: positionals[0], values };
+  const file = positionals[0] ?? (command === "sample" ? fileURLToPath(new URL("./sample.json", import.meta.url)) : undefined);
+  return { command, file, values };
 }
 
 function readBatch(file) {

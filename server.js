@@ -1,4 +1,4 @@
-
+#!/usr/bin/env node
 import fs from "node:fs";
 import http from "node:http";
 import { extname, join, resolve } from "node:path";

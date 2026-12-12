@@ -6,6 +6,21 @@
 
 ## 1. Node.js で動かす
 
+### npx で 1 行で動かす
+
+Node.js 20 以上が要ります。リポジトリを手元に置かずに動かせます。
+
+```sh
+npx -p github:napspans/cards cards --data-dir ./data sample
+npx -p github:napspans/cards cards-server 127.0.0.1:8790 ./data
+```
+
+- `cards` はカードを入れる・取る CLI、`cards-server` はページのサーバーです。
+- カードの置き場(`./data`)は毎回指定してください。省くと npx の一時フォルダに置かれます。
+- 見本は `cards --data-dir ./data sample` で入ります。
+
+### リポジトリを手元に置いて動かす
+
 Node.js 20 以上が要ります。外のパッケージは使いません(`npm install` はテストのときだけ要ります)。
 
 ```sh

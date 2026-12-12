@@ -6,6 +6,21 @@
 
 ## 1. 用 Node.js 运行
 
+### 用 npx 一行运行
+
+需要 Node.js 20 或更高版本。无需克隆仓库即可运行。
+
+```sh
+npx -p github:napspans/cards cards --data-dir ./data sample
+npx -p github:napspans/cards cards-server 127.0.0.1:8790 ./data
+```
+
+- `cards` 是添加和读取卡片的 CLI，`cards-server` 是页面服务器。
+- 每次都要指定卡片的存放位置（`./data`）。省略时会存放在 npx 的临时文件夹中。
+- 用 `cards --data-dir ./data sample` 载入示例卡组。
+
+### 克隆仓库后运行
+
 需要 Node.js 20 或更高版本。Cards 不依赖第三方软件包，仅在运行测试时需要执行 `npm install`。
 
 ```sh
