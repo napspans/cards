@@ -1,10 +1,10 @@
 # 決め文字のフォント
 
-切り出し時に以下の WOFF2 と各ライセンスの原文を置く。ファイルが無い場合は端末の太いゴシック体で描画する。Tokyo Pixel の仮の決め文字はドットの表で描く。
+決め文字は ChatGPT で作った画像(`titles/<言語>/`)で出すので、フォントは同梱しない。画像にする前は、次の書体で描く予定だった(どれも SIL Open Font License 1.1)。画像が読めないときは端末の太いゴシック体で文字を描く。
 
-| 言語 | フォント | ファイル名 | ライセンス |
-|---|---|---|---|
-| ja | Dela Gothic One | `dela-gothic-one.woff2` | SIL Open Font License 1.1 |
-| en | Bungee | `bungee.woff2` | SIL Open Font License 1.1 |
-| zh-CN | ZCOOL QingKe HuangYou | `zcool-qingke-huangyou.woff2` | SIL Open Font License 1.1 |
-| ko | Black Han Sans | `black-han-sans.woff2` | SIL Open Font License 1.1 |
+| 言語 | 書体 |
+|---|---|
+| ja | Dela Gothic One |
+| en | Bungee |
+| zh-CN | ZCOOL QingKe HuangYou |
+| ko | Black Han Sans |
