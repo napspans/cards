@@ -19,7 +19,6 @@ Assume the owner remembers nothing about the earlier conversation or design when
 | `project` | A broad area of work, such as a repository or job name. The name `見本` (sample) is reserved for the sample deck. |
 | `session` | The topic. Choose a name the owner will recognize in notices and in the deck list. |
 | One deck | One topic. Continue the same topic by adding cards under the same `project` and `session`. |
-| Card count | Aim for no more than 10 cards at a time. If you have more, start with the questions that other decisions depend on. |
 
 - When notices are configured, creating a deck triggers a notice. Adding cards to an existing deck does not. Changing even one character in the name creates a different deck and triggers a notice. Check the current names before adding cards. On the server, use `cards.js piles`. In the artifact, list `cards`.
 - Use the same names to add new questions to a completed deck later. Completed cards are hidden from the list.
