@@ -1,0 +1,39 @@
+.demo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 4px 4px 4px 12px;
+  border-radius: 999px;
+  background: rgba(20, 22, 28, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #c9ccd3;
+  font: 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.demo-bar[hidden] {
+  display: none;
+}
+
+.demo-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-bar button {
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #2b3040;
+  color: #e8eaf0;
+  font: inherit;
+  cursor: pointer;
+}
