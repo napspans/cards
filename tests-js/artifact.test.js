@@ -7,7 +7,7 @@ import { listCards, listPiles, publicCard } from "../lib/card-views.js";
 import { answerCard, cardsFromBatch } from "../lib/cards.js";
 import { promptFor, resultFromOutput, sampleResult } from "../lib/regeneration.js";
 
-const sample = JSON.parse(readFileSync(new URL("../sample.json", import.meta.url)));
+const sample = JSON.parse(readFileSync(new URL("../sample/ja.json", import.meta.url)));
 const at = "2026-12-12 12:00:00";
 
 test("知らせの鍵は日本語を含む山札の組から安定したASCII値を作る", async function () {

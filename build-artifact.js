@@ -6,7 +6,7 @@ import { BUILTIN_IDS, readPack } from "./lib/packs.js";
 const ROOT = fs.realpathSync(fileURLToPath(new URL("./", import.meta.url)));
 const DIST = join(ROOT, "dist");
 const TARGET = join(DIST, "artifact");
-const BROWSER_LIBS = ["cards.js", "card-views.js", "regen-prompt.js", "regeneration.js"];
+const BROWSER_LIBS = ["cards.js", "card-views.js", "regen-prompt.js", "regeneration.js", "samples.js"];
 
 function requestedPacks(args) {
   if (args.length === 0) {
@@ -82,7 +82,7 @@ function build(ids) {
     for (const name of BROWSER_LIBS) {
       fs.copyFileSync(join(ROOT, "lib", name), join(next, "lib", name));
     }
-    fs.copyFileSync(join(ROOT, "sample.json"), join(next, "sample.json"));
+    copyTree(join(ROOT, "sample"), join(next, "sample"));
     fs.writeFileSync(join(next, "packs.json"), JSON.stringify({
       packs: packs.map(function ({ manifest }) { return manifest; })
     }, null, 2) + "\n");

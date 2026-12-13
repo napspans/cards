@@ -145,8 +145,7 @@ export async function refreshView(refreshHome) {
   refreshingView = true;
   refreshNumber += 1;
   try {
-    flushPending();
-    await Promise.all(activeSends);
+    await savePending();
     if (routeNumber !== state.routeNumber) {
       return false;
     }
@@ -158,6 +157,11 @@ export async function refreshView(refreshHome) {
     refreshingView = false;
     flushArtifactUpdates();
   }
+}
+
+export async function savePending() {
+  flushPending();
+  await Promise.all(activeSends);
 }
 
 export function poll() {
@@ -236,8 +240,7 @@ async function refreshDeckCards(options) {
 export async function checkRegen() {
   const pile = state.pile;
   try {
-    const query = isArtifact && pile ? "?project=" + encodeURIComponent(pile.project) : "";
-    const data = await api("/api/health" + query);
+    const data = await api("/api/health");
     if (!isArtifact || state.pile === pile) {
       state.regenAlive = Boolean(data.regen);
     }

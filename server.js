@@ -187,8 +187,11 @@ function get(response, store, webDir, catalog, path, query) {
 
 async function post(request, response, store, path) {
   if (path === "/api/sample/reload") {
-    const { session } = await answerBody(request);
-    json(response, 200, { reloaded: store.reloadSample(session) });
+    const { project, session } = await answerBody(request);
+    const reloaded = project === undefined && session === undefined
+      ? store.resetSample().length
+      : store.reloadSample(project, session);
+    json(response, 200, { reloaded });
     return;
   }
   const match = CARD_ACTION_PATH.exec(path);
@@ -197,7 +200,7 @@ async function post(request, response, store, path) {
     return;
   }
   const id = decodePath(match[1]);
-  const regenAlive = project => store.regenAlive(project);
+  const regenAlive = card => store.regenAlive(card);
   let card;
   if (match[2] === "retry") {
     card = store.retryRegeneration(id, regenAlive);

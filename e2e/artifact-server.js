@@ -4,13 +4,18 @@ import { extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isInside } from "../lib/packs.js";
 
-await import("../build-artifact.js");
+await import("../build-demo.js");
+if (!process.exitCode) {
+  await import("../build-artifact.js");
+}
 if (process.exitCode) {
   process.exit(process.exitCode);
 }
 
 const root = fileURLToPath(new URL("../dist/artifact/", import.meta.url));
 const prefix = "/published/cards/";
+const demoRoot = fileURLToPath(new URL("../dist/demo/", import.meta.url));
+const demoPrefix = "/published/demo/";
 const contentTypes = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -25,11 +30,14 @@ const contentTypes = {
 const server = http.createServer(function (request, response) {
   const { pathname } = new URL(request.url, "http://127.0.0.1");
   try {
-    if (!pathname.startsWith(prefix)) {
+    const isDemo = pathname.startsWith(demoPrefix);
+    if (!isDemo && !pathname.startsWith(prefix)) {
       throw new Error("Not found");
     }
-    const file = resolve(root, decodeURIComponent(pathname.slice(prefix.length)) || "index.html");
-    if (!isInside(root, file)) {
+    const directory = isDemo ? demoRoot : root;
+    const mount = isDemo ? demoPrefix : prefix;
+    const file = resolve(directory, decodeURIComponent(pathname.slice(mount.length)) || "index.html");
+    if (!isInside(directory, file)) {
       throw new Error("Not found");
     }
     const data = fs.readFileSync(file);

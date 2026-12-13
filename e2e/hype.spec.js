@@ -9,7 +9,7 @@ import { createCardsServer } from "../server.js";
 
 test.use({ locale: "ja-JP", colorScheme: "dark" });
 
-const sample = JSON.parse(readFileSync(new URL("../sample.json", import.meta.url), "utf8"));
+const sample = JSON.parse(readFileSync(new URL("../sample/ja.json", import.meta.url), "utf8"));
 const packs = fileURLToPath(new URL("../packs/", import.meta.url));
 
 async function serve(installed, run) {
@@ -17,7 +17,7 @@ async function serve(installed, run) {
   const data = join(root, "data");
   const server = createCardsServer(data, undefined, installed ? packs : join(root, "empty"));
   try {
-    new CardStore(data).addCards(sample, { sample: true });
+    new CardStore(data).resetSample(sample);
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     await run("http://127.0.0.1:" + server.address().port);

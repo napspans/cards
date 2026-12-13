@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import fs from "node:fs";
-import { fileURLToPath } from "node:url";
 import { CardError, MAX_EXPLANATIONS, MAX_REGENERATIONS, regenerationMode, requireText } from "./lib/cards.js";
 import { isMain } from "./lib/entry.js";
 import { addPack, installedPacks, removePack, resolvePacksDir } from "./lib/packs.js";
@@ -72,7 +71,7 @@ options:
   sample: `usage: cards.js sample [-h] [--data-dir フォルダ] [ファイル]
 
 positional arguments:
-  ファイル           省くと同梱の sample.json
+  ファイル           指定した山札だけを入れる。省くと同梱の4言語の山札を入れる。
 
 options:
   -h, --help       show this help message and exit
@@ -157,8 +156,7 @@ function parse(argv) {
        (!Object.hasOwn(values, "--project") || !Object.hasOwn(values, "--session")))) {
     throw new CardError(ARG_ERROR);
   }
-  const file = positionals[0] ?? (command === "sample" ? fileURLToPath(new URL("./sample.json", import.meta.url)) : undefined);
-  return { command, file, values };
+  return { command, file: positionals[0], values };
 }
 
 function readBatch(file) {
@@ -249,8 +247,9 @@ function run({ command, file, values }) {
   }
   const store = new CardStore(values["--data-dir"]);
   if (command === "push" || command === "sample") {
-    const batch = readBatch(file);
-    const ids = command === "push" ? store.addCards(batch, { notice: true }) : store.resetSample(batch);
+    const ids = command === "push"
+      ? store.addCards(readBatch(file), { notice: true })
+      : store.resetSample(file === undefined ? undefined : readBatch(file));
     for (const id of ids) {
       console.log(id);
     }

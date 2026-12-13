@@ -26,7 +26,7 @@ Node.js 20 以上が要ります。外のパッケージは使いません(`npm 
 ```sh
 git clone https://github.com/napspans/cards.git
 cd cards
-node cards.js sample sample.json
+node cards.js sample sample/ja.json
 node server.js 127.0.0.1:8790 ./data
 ```
 
@@ -61,7 +61,7 @@ docker compose -f compose.example.yaml up -d cards-full
 - `cards-full` は DLC が全部入ったイメージで、`127.0.0.1:8790` で開きます。
 - `cards-with-mounted-packs` は本体だけのイメージに、手元の `packs/` を読み取り専用で重ねる形です(`127.0.0.1:8791`)。
 - カードは名前付きボリューム(`/data`)に残ります。
-- イメージにはサーバーだけが入っていて、カードを入れる `cards.js` は入っていません。カードを入れるときは、ボリュームの代わりに手元のフォルダを `/data` にマウントし、手元で `node cards.js --data-dir <そのフォルダ> push <ファイル>`(見本なら `sample sample.json`)を流します。
+- イメージにはサーバーだけが入っていて、カードを入れる `cards.js` は入っていません。カードを入れるときは、ボリュームの代わりに手元のフォルダを `/data` にマウントし、手元で `node cards.js --data-dir <そのフォルダ> push <ファイル>`(見本なら `sample` で 4 言語、`sample sample/ja.json` で日本語版だけが入ります)を流します。
 
 ## 3. Claude のアーティファクトで動かす
 

@@ -16,7 +16,6 @@ export const HOME_VIEWS = [
   { key: "date", get label() { return t("date"); } }
 ];
 export const HOME_VIEW_STORAGE_KEY = "cards.homeView";
-export const SAMPLE_PROJECT = "見本";
 export const JST_OFFSET_MS = 9 * 3600 * 1000;
 export const DAY_MS = 24 * 3600 * 1000;
 

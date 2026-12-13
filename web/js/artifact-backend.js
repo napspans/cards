@@ -1,13 +1,14 @@
 
 import {
-  CardConflict, CardError, CardNotFound, RegenUnavailable, SAMPLE_PROJECT,
+  CardConflict, CardError, CardNotFound, RegenUnavailable,
   answerCard, cardsFromBatch, completeRegeneration, failRegeneration, isObject,
-  reloadCard, requireId, requireText, retryRegeneration, stopRegeneration,
+  reloadCard, requireId, requireText, restoreSampleMark, retryRegeneration, stopRegeneration,
   unanswerCard, validateVersion
 } from "../lib/cards.js";
 import { listCards, listPiles, pileDecisions, publicCard, samePile, timestamp } from "../lib/card-views.js";
 import { SYSTEM_PROMPT } from "../lib/regen-prompt.js";
 import { OUTPUT_SCHEMA, promptFor, resultFromOutput, sampleResult } from "../lib/regeneration.js";
+import { SAMPLE_LANGUAGES, sampleCardId } from "../lib/samples.js";
 import { withRegenerationClaim } from "./artifact-claim.js";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
@@ -16,7 +17,7 @@ const CARD_ACTION = /^\/api\/cards\/([^/]+)\/(answer|unanswer|retry)$/;
 const SYSTEM = SYSTEM_PROMPT;
 
 function documentCard(doc) {
-  return { ...doc.data(), id: doc.id };
+  return restoreSampleMark({ ...doc.data(), id: doc.id });
 }
 
 function readSnapshot(snapshot) {
@@ -168,36 +169,22 @@ export function createArtifactBackend(claude) {
     });
   }
 
-  async function reloadSample(session) {
+  async function loadSamples() {
     return write("config/sampleReload", async function () {
       const connection = await database();
       const all = await freshCards(connection);
-      const batch = await readFile("sample.json");
-      const existing = all.filter(function (card) {
-        return samePile(card, SAMPLE_PROJECT, session ?? batch.session);
+      const batches = await Promise.all(SAMPLE_LANGUAGES.map(language => readFile("sample/" + language + ".json")));
+      const at = timestamp();
+      const missing = batches.flatMap((batch, index) => {
+        const existing = all.filter(card => card.sample === true && samePile(card, batch.project, batch.session));
+        return cardsFromBatch(batch, at, true).filter(card => !existing.some(current =>
+          current.order === card.order && current.versions[0].front.title === card.versions[0].front.title
+        )).map(card => ({ ...card, id: sampleCardId(SAMPLE_LANGUAGES[index], card.order) }));
       });
-      if (session === undefined && all.length && existing.length === 0) {
-        throw new CardConflict();
-      }
-      if (session !== undefined && existing.length === 0) {
-        throw new CardNotFound();
-      }
-      const known = new Set(existing.map(function (card) { return card.id; }));
-      const builtIn = session === undefined || (session === batch.session && existing.some(function (card) {
-        return /^sample-[1-9]\d*$/.test(card.id);
-      }));
-      const missing = builtIn ? cardsFromBatch(batch, timestamp(), true).map(function (card, index) {
-        return { ...card, id: "sample-" + (index + 1) };
-      }).filter(function (card) { return !known.has(card.id); }) : [];
-      if (session !== undefined) {
-        for (const card of existing) {
-          await changeCard(card.id, reloadCard);
-        }
-      }
       for (const card of missing) {
         await write("cards/" + card.id, async function (doc) {
           const current = await readCard(doc);
-          if (current && !samePile(current, card.project, card.session)) {
+          if (current && (current.sample !== true || !samePile(current, card.project, card.session))) {
             throw new CardConflict();
           }
           if (!current) {
@@ -205,7 +192,25 @@ export function createArtifactBackend(claude) {
           }
         });
       }
-      return { reloaded: existing.length + missing.length };
+      return { reloaded: missing.length };
+    });
+  }
+
+  async function reloadSample(project, session) {
+    return write("config/sampleReload", async function () {
+      const all = await freshCards(await database());
+      const existing = all.filter(card => card.sample === true && samePile(card, project, session));
+      if (!existing.length) {
+        throw new CardNotFound();
+      }
+      let reloaded = 0;
+      for (const card of existing) {
+        const changed = await changeCard(card.id, function (current) {
+          return current.sample === true && samePile(current, project, session) ? reloadCard(current) : null;
+        });
+        reloaded += Number(Boolean(changed));
+      }
+      return { reloaded };
     });
   }
 
@@ -217,7 +222,7 @@ export function createArtifactBackend(claude) {
       if (current?.status !== "regenerating" || current.regen?.token !== token) {
         return;
       }
-      const sampleDeck = current.project === SAMPLE_PROJECT;
+      const sampleDeck = current.sample === true;
       if (!sampleDeck && (await settings()).regen !== "sample") {
         await changeCard(id, function (latest) { return stopRegeneration(latest, token); });
         return;
@@ -251,7 +256,7 @@ export function createArtifactBackend(claude) {
       if (result && !result.error) {
         await changeCard(id, function (latest) {
           return completeRegeneration(latest, token, result.front, result.candidate,
-            sampleDeck ? "見本の係" : "Claude (sample)", timestamp());
+            sampleDeck ? result.madeBy : "Claude (sample)", timestamp());
         });
         return;
       }
@@ -318,8 +323,7 @@ export function createArtifactBackend(claude) {
         return readFile("packs.json");
       }
       if (url.pathname === "/api/health") {
-        return { ok: true, regen: url.searchParams.get("project") === SAMPLE_PROJECT ||
-          (await settings()).regen === "sample" };
+        return { ok: true, regen: (await settings()).regen === "sample" };
       }
       if (url.pathname === "/api/settings") {
         return settings();
@@ -339,8 +343,10 @@ export function createArtifactBackend(claude) {
         return setSettings(answerBody(options).regen);
       }
       if (url.pathname === "/api/sample/reload") {
-        const { session } = answerBody(options);
-        return reloadSample(session === undefined ? undefined : requireText(session, "session"));
+        const { project, session } = answerBody(options);
+        return project === undefined && session === undefined
+          ? loadSamples()
+          : reloadSample(requireText(project, "project"), requireText(session, "session"));
       }
       const match = CARD_ACTION.exec(url.pathname);
       if (match) {
@@ -356,7 +362,7 @@ export function createArtifactBackend(claude) {
         }) ?? "PC";
         const card = await changeCard(id, function (original) {
           const at = timestamp();
-          const enabled = original.project === SAMPLE_PROJECT || regen === "sample";
+          const enabled = original.sample === true || regen === "sample";
           if (action === "retry") {
             return retryRegeneration(original, enabled, at, crypto.randomUUID());
           }

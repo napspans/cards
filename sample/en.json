@@ -1,0 +1,469 @@
+{
+  "language": "en",
+  "project": "Sample",
+  "session": "Festival prep",
+  "origin": {
+    "sibling": "Claude"
+  },
+  "cards": [
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Festival meet-up time",
+        "question": "Meet at 10 a.m. for festival setup",
+        "yes_means": "Set 10 a.m. as the time for the festival crew to meet.",
+        "premise": "The neighborhood festival starts at 1 p.m. on Saturday. The eight volunteers haven’t picked a time to meet. Setting up tents and tables took two hours last year.",
+        "reasons": [
+          "Two hours for setup and one for lunch",
+          "Avoid the morning rush on the trains"
+        ],
+        "detail_html": "<table><tr><th>Time</th><th>Task</th></tr><tr><td>10:00</td><td>Meet and set up tents and tables</td></tr><tr><td>12:00</td><td>Lunch</td></tr><tr><td>13:00</td><td>Festival starts</td></tr></table>",
+        "reject_reasons": [
+          "Meet earlier",
+          "Meet later",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide when the eight setup volunteers should meet. This first sample card lets you try Details, the premise, and flipping the card.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Meet at 10 a.m. Allow two hours for setup and one for lunch.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Meet at 9 a.m. Set up at a relaxed pace and eat lunch early.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Meet at 11 a.m. Have everyone eat before they arrive.",
+            "shown": false
+          }
+        ],
+        "rationale": "Last year’s setup took two hours. Starting at 10 leaves time for lunch before 1 p.m. Nine is early for many volunteers, and at 11 any delay could cut into the festival.",
+        "constraints": [
+          "The festival starts at 1 p.m.",
+          "There are eight setup volunteers",
+          "The venue is the park plaza"
+        ],
+        "sources": [
+          "Last year’s setup notes (fictional sample)"
+        ],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Rain plan",
+        "question": "Postpone until Sunday if it’s raining at 7 a.m.",
+        "yes_means": "If it’s raining at 7 a.m. on Saturday, move the festival to Sunday. Cancel if it rains on Sunday too.",
+        "premise": "The park plaza has no roof. Last year the festival went ahead in light rain and drew half the usual crowd. This year we’ll plan ahead.",
+        "reasons": [
+          "A covered venue costs money",
+          "All eight volunteers are free on Sunday"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Go ahead in light rain",
+          "Cancel instead",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide what to do if it rains during the festival.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "If it’s raining at 7 a.m., move to Sunday. Cancel if it rains on Sunday too.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Go ahead in light rain and cancel only in heavy rain.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Move indoors to the community hall and run half the stalls.",
+            "shown": false
+          }
+        ],
+        "rationale": "Postponing keeps all the stalls. The community hall costs money to rent and fits only half the stalls.",
+        "constraints": [
+          "The park plaza has no roof",
+          "The volunteers are free on Saturday and Sunday"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Number of festival stalls",
+        "question": "Run four food stalls and two game stalls",
+        "yes_means": "Set up six stalls in all, four for food and two for games.",
+        "premise": "Last year there were four stalls and queues reached about 20 minutes at lunch. The plaza fits up to eight tents.",
+        "reasons": [
+          "Shorter queues than last year",
+          "Eight volunteers can run them"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Too many",
+          "Add more stalls",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide how many stalls to run at the festival.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Run four food stalls and two game stalls, six in total.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Run four stalls as last year, with extra hands available.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Fill all eight tents and ask neighboring groups to help.",
+            "shown": false
+          }
+        ],
+        "rationale": "With eight volunteers, six stalls leave one person per stall and two to cover breaks.",
+        "constraints": [
+          "Up to eight tents",
+          "Eight volunteers"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Yakisoba price",
+        "question": "Charge ¥300 for yakisoba",
+        "yes_means": "Sell yakisoba for ¥300 a plate at the stall.",
+        "premise": "Last year a plate sold for ¥250 and cost ¥180 in ingredients. This year ingredients cost about ¥210 a plate.",
+        "reasons": [
+          "At ¥250, only ¥40 per plate is left",
+          "Change can be given in ¥100 coins"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Too expensive",
+          "Raise the price more",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Set a price for the yakisoba stall.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Charge ¥300 a plate.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Keep last year’s ¥250 price and make portions slightly smaller.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Charge ¥350 and include a drink.",
+            "shown": false
+          }
+        ],
+        "rationale": "A round price covers the ¥30 increase in ingredient costs.",
+        "constraints": [
+          "Ingredients cost about ¥210 a plate"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Getting the word out",
+        "question": "Use the neighborhood circular",
+        "yes_means": "Put a flyer with the festival time and place in the neighborhood circular two weeks ahead.",
+        "premise": "Last year we only used the noticeboard, and three people said they hadn’t heard about the festival. The 120 households receive the circular in about a week.",
+        "reasons": [
+          "Reaches every household",
+          "Only 12 copies to print"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Deliver flyers",
+          "The noticeboard is enough",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide how to tell the neighborhood about the festival.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Include the flyer in the circular two weeks ahead.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Deliver a flyer to each of the 120 mailboxes.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Post it on the noticeboard and share it through the neighborhood contact list.",
+            "shown": false
+          }
+        ],
+        "rationale": "Door-to-door delivery is reliable but takes 120 copies and people to deliver them.",
+        "constraints": [
+          "There are 120 households",
+          "Twelve groups share the circular"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Festival closing time",
+        "question": "Close at 5 p.m. and finish cleanup by 6 p.m.",
+        "yes_means": "Close the stalls at 5 p.m. and finish clearing the site by 6 p.m.",
+        "premise": "We have the park until 6:30 p.m. Last year we stayed open until 6 p.m. and cleaned up after dark.",
+        "reasons": [
+          "Clean up in daylight",
+          "Leave 30 minutes before the booking ends"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Too early",
+          "Close earlier",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide when to end the festival.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Close the stalls at 5 p.m. and finish cleanup by 6 p.m.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Close at 4 p.m. and get the volunteers together after cleanup.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Stay open until 6 p.m. as last year and borrow lights for cleanup.",
+            "shown": false
+          }
+        ],
+        "rationale": "Last year cleanup took an hour.",
+        "constraints": [
+          "The park booking ends at 6:30 p.m."
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Festival waste",
+        "question": "Set up bins in two spots",
+        "yes_means": "Put bins for burnable rubbish and for cans and bottles at the plaza entrance and at the end of the row of stalls.",
+        "premise": "Last year the one bin station overflowed in the early afternoon. Volunteers take the waste to the collection point the next morning.",
+        "reasons": [
+          "Split the load that overflowed last year",
+          "One volunteer can check both stations"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Add more bins",
+          "Ask people to take rubbish home",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide how to collect waste at the festival.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Put bins at the entrance and at the end of the row of stalls.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Ask visitors to take their waste home and provide no bins.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Hang a rubbish bag at each stall so visitors can use the stall they bought from.",
+            "shown": false
+          }
+        ],
+        "rationale": "If visitors take their waste away, some may dump it around the park.",
+        "constraints": [
+          "Take waste to the collection point the next morning"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Children’s game",
+        "question": "Offer ring toss for ¥50 with prizes",
+        "yes_means": "Make one of the children’s stalls a ring toss game. Charge ¥50 a turn and give out prizes.",
+        "premise": "There are two game stalls. One will have yo-yo balloon fishing again. The second game is still open.",
+        "reasons": [
+          "The equipment is in the community hall storeroom",
+          "Young children can play too"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Pick a different game",
+          "Skip the prizes",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Choose the second game stall.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Run ring toss for ¥50 a turn with prizes.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Run a shooting gallery and borrow equipment from the neighboring group.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Run a lucky draw with prizes donated by volunteers.",
+            "shown": false
+          }
+        ],
+        "rationale": "Ring toss needs no borrowed equipment.",
+        "constraints": [
+          "The other game stall is yo-yo balloon fishing"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Thanking the volunteers",
+        "question": "Provide lunch and drinks for volunteers",
+        "yes_means": "Use neighborhood association funds to buy a boxed lunch and drink for each of the eight volunteers.",
+        "premise": "There was no thank-you for volunteers last year. The festival budget is ¥30,000, and stall supplies cost about ¥20,000.",
+        "reasons": [
+          "About ¥6,000 covers all eight people",
+          "Everyone can eat at the same time"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "Skip the gift",
+          "Give something else",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide how to thank the eight volunteers.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Provide boxed lunches and drinks on festival day.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Hand out ¥500 vouchers for the stalls.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Hold a get-together with drinks and snacks after cleanup.",
+            "shown": false
+          }
+        ],
+        "rationale": "Boxed lunches let everyone eat together and get back to setup quickly.",
+        "constraints": [
+          "The budget is ¥30,000, with about ¥20,000 for supplies",
+          "There are eight volunteers"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    },
+    {
+      "candidate": "a",
+      "front": {
+        "title": "Festival photographer",
+        "question": "Assign one volunteer to take photos",
+        "yes_means": "Ask one of the eight volunteers to take photos and give them no stall duties.",
+        "premise": "Nobody took photos last year, so there was nothing for the neighborhood newsletter. Assigning a photographer leaves seven people to run the stalls.",
+        "reasons": [
+          "Photos for the newsletter",
+          "Seven people can run six stalls"
+        ],
+        "detail_html": "",
+        "reject_reasons": [
+          "We need more help",
+          "Let everyone take photos",
+          "Decide later"
+        ]
+      },
+      "back": {
+        "purpose": "Decide who will take photos at the festival.",
+        "candidates": [
+          {
+            "key": "a",
+            "summary": "Assign one volunteer to take photos and excuse them from stall duties.",
+            "shown": true
+          },
+          {
+            "key": "b",
+            "summary": "Have people take photos on their phones when free, then collect them later.",
+            "shown": false
+          },
+          {
+            "key": "c",
+            "summary": "Ask a photography enthusiast outside the volunteer crew.",
+            "shown": false
+          }
+        ],
+        "rationale": "Without a photographer, we may end up with no photos again.",
+        "constraints": [
+          "There are eight volunteers",
+          "There are six stalls"
+        ],
+        "sources": [],
+        "depends_on": []
+      }
+    }
+  ]
+}

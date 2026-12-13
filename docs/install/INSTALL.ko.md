@@ -26,7 +26,7 @@ Node.js 20 이상이 필요합니다. 외부 패키지는 사용하지 않으며
 ```sh
 git clone https://github.com/napspans/cards.git
 cd cards
-node cards.js sample sample.json
+node cards.js sample sample/ko.json
 node server.js 127.0.0.1:8790 ./data
 ```
 
@@ -61,7 +61,7 @@ docker compose -f compose.example.yaml up -d cards-full
 - `cards-full`은 모든 DLC가 들어 있는 이미지입니다. `127.0.0.1:8790`에서 엽니다.
 - `cards-with-mounted-packs`는 기본 이미지에 로컬 `packs/` 디렉터리를 읽기 전용으로 마운트합니다(`127.0.0.1:8791`).
 - 카드는 `/data`에 마운트된 이름 있는 볼륨에 저장됩니다.
-- 이미지에는 서버만 들어 있으며, 카드 입력에 쓰는 `cards.js`는 포함되지 않습니다. 카드를 넣으려면 이름 있는 볼륨 대신 로컬 디렉터리를 `/data`에 마운트하고, 로컬에서 `node cards.js --data-dir <해당 디렉터리> push <파일>`을 실행합니다. 예시 카드 묶음은 `push <파일>` 대신 `sample sample.json`을 사용합니다.
+- 이미지에는 서버만 들어 있으며, 카드 입력에 쓰는 `cards.js`는 포함되지 않습니다. 카드를 넣으려면 이름 있는 볼륨 대신 로컬 디렉터리를 `/data`에 마운트하고, 로컬에서 `node cards.js --data-dir <해당 디렉터리> push <파일>`을 실행합니다. `sample`은 네 언어의 예시 카드 묶음을 모두 불러오고, `sample sample/ko.json`은 한국어 묶음만 불러옵니다.
 
 ## 3. Claude 아티팩트로 실행
 

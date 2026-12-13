@@ -146,6 +146,11 @@ function renderHome(piles, selectedKey) {
 
   const list = el("div");
   home.append(list);
+  if (isArtifact && piles.length > 0) {
+    const actions = el("div", "chips");
+    actions.append(sampleButton());
+    home.append(actions);
+  }
   const selected = renderPiles(selectedKey);
   app.replaceChildren(bar, home);
   app.inert = state.sheet === "settings";

@@ -6,7 +6,8 @@ import { pullDown } from "./pull-gesture.js";
 
 test.use({ locale: "ja-JP", colorScheme: "dark" });
 
-const sample = JSON.parse(readFileSync(new URL("../sample.json", import.meta.url), "utf8"));
+const sample = JSON.parse(readFileSync(new URL("../sample/ja.json", import.meta.url), "utf8"));
+const english = JSON.parse(readFileSync(new URL("../sample/en.json", import.meta.url), "utf8"));
 const batch = { ...sample, project: "地域の企画", session: "夏の準備", cards: sample.cards.slice(0, 1) };
 const at = "2026-12-12 12:00:00";
 const [{ id, ...regular }] = cardsFromBatch(batch, at);
@@ -105,7 +106,8 @@ test("空で開いてから見本を入れ、4方向へ流し、振り分けを�
   await seed.tap();
   await expect.poll(async function () {
     return page.evaluate(function () { return window.artifactTest.cards().length; });
-  }).toBe(sample.cards.length);
+  }).toBe(sample.cards.length * 4);
+  await expect(page.locator(".pile")).toHaveCount(4);
   await enter(page, sample.session);
   await expect(seed).toHaveCount(0);
 
@@ -150,6 +152,59 @@ test("空で開いてから見本を入れ、4方向へ流し、振り分けを�
   await expect(page.locator(".main-cleared .bundle-stamp")).toHaveText("完了");
   expect((await stats(page)).sampleCalls).toHaveLength(0);
 });
+
+for (const demo of [false, true]) {
+  test((demo ? "デモ" : "アーティファクト") + "で4言語を入れ、選んだ山札だけを戻す", async function ({ page }) {
+    if (demo) {
+      await page.goto("../demo/");
+    } else {
+      await open(page);
+      await page.getByRole("button", { name: "見本の山札を入れる" }).tap();
+    }
+    await expect(page.locator(".pile")).toHaveCount(4);
+    for (const session of [sample.session, english.session, "庙会准备", "축제 준비"]) {
+      await expect(page.locator(".pile").filter({ hasText: session })).toHaveCount(1);
+    }
+
+    await enter(page, sample.session);
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".remain .num")).toHaveText("9");
+    await page.goBack();
+    await expect(page.locator(".pile")).toHaveCount(4);
+    await enter(page, english.session);
+    if (demo) {
+      const rejected = (await topCard(page).getAttribute("data-id")).split("#")[0];
+      await swipe(page, "no");
+      await expect.poll(async function () {
+        return (await demoVersions(page, rejected)).at(-1).front.question;
+      }).toBe(english.cards[0].back.candidates[1].summary);
+      const refined = (await topCard(page).getAttribute("data-id")).split("#")[0];
+      const before = (await demoVersions(page, refined)).length;
+      await swipe(page, "direction");
+      await expect.poll(async function () {
+        return (await demoVersions(page, refined)).length;
+      }).toBe(before + 1);
+      await expect(page.locator(".remain .num")).toHaveText("10");
+    }
+    for (let left = english.cards.length; left > 0; left -= 1) {
+      await page.keyboard.press("ArrowRight");
+      await expect(page.locator(".remain .num")).toHaveText(String(left - 1));
+    }
+    await page.locator(".main-cleared").getByRole("button", { name: "再装填", exact: true }).tap();
+    await expect(page.locator(".remain .num")).toHaveText("10");
+    await expect(topCard(page).locator(".card-title")).toHaveText(english.cards[0].front.title);
+    await page.goBack();
+    await enter(page, sample.session);
+    await expect(page.locator(".remain .num")).toHaveText("9");
+  });
+}
+
+function demoVersions(page, id) {
+  return page.evaluate(async function (id) {
+    const db = await window.claude.use("db");
+    return (await db.doc("cards/" + id).get()).data().versions;
+  }, id);
+}
 
 test("設定をDBに保存し、通常のカードを否認すると作り直した版が現れる", async function ({ page }) {
   await open(page, { documents: { "cards/regular": regular }, replies: [{ output }] });

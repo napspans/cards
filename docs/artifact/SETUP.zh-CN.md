@@ -16,7 +16,7 @@
    }
    ```
 
-4. 以所有者身份打开 Artifact，点击「载入示例牌组」。也可以用 `db_write` 载入，将 `sample.json` 用作下一节的 `batch`，再用 `cardsFromBatch(batch, at, true)` 生成记录。两种载入方式任选其一。
+4. 以所有者身份打开 Artifact，点击「载入示例牌组」。系统会从 `sample/ja.json`、`sample/en.json`、`sample/zh-CN.json` 和 `sample/ko.json` 载入四种语言的牌组。
 5. 如果所有者想对普通卡片使用重做功能，在设置的「重做方式」中选择「制品（sample）」。首次调用时会弹出授权提示。示例卡组会显示预先设定的下一版。
 
 ## 添加卡片

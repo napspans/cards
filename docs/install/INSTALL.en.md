@@ -26,7 +26,7 @@ You need Node.js 20 or later. Cards uses no external packages. You only need `np
 ```sh
 git clone https://github.com/napspans/cards.git
 cd cards
-node cards.js sample sample.json
+node cards.js sample sample/en.json
 node server.js 127.0.0.1:8790 ./data
 ```
 
@@ -61,7 +61,7 @@ docker compose -f compose.example.yaml up -d cards-full
 - `cards-full` is an image with all DLC included. Open it at `127.0.0.1:8790`.
 - `cards-with-mounted-packs` uses the base image with your local `packs/` directory mounted read-only (`127.0.0.1:8791`).
 - Cards persist in the named volume mounted at `/data`.
-- The image contains only the server. To add cards with `cards.js`, mount a local directory at `/data` in place of the volume and run `node cards.js --data-dir <that directory> push <file>` on your machine. For the sample deck, use `sample sample.json` in place of `push <file>`.
+- The image contains only the server. To add cards with `cards.js`, mount a local directory at `/data` in place of the volume and run `node cards.js --data-dir <that directory> push <file>` on your machine. Use `sample` to load all four sample decks, or `sample sample/en.json` to load just the English deck.
 
 ## 3. Run as a Claude artifact
 

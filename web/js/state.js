@@ -1,4 +1,5 @@
 import { countText, t } from "./i18n.js";
+import { isArtifact } from "./runtime.js";
 import {
   KINDS, MAX_EXPLANATIONS, MAX_REGENERATIONS, OPEN_TAB, OPPOSITE_KIND, UNCLEAR_REASON
 } from "./constants.js";
@@ -25,6 +26,10 @@ export const state = {
 
 export function lastVersion(card) {
   return card.versions[card.versions.length - 1];
+}
+
+export function isSamplePile() {
+  return state.cards.length > 0 && state.cards.every(card => card.sample === true);
 }
 
 export function openCards() {
@@ -125,7 +130,7 @@ export function countStatus(status) {
 }
 
 export function willRegenerate(card, kind, reason) {
-  if (!["no", "direction"].includes(kind) || !state.regenAlive) {
+  if (!["no", "direction"].includes(kind) || !(state.regenAlive || (isArtifact && card.sample === true))) {
     return false;
   }
   const explaining = reason === UNCLEAR_REASON;

@@ -1,12 +1,9 @@
 // デモ用の実行環境。アーティファクト版の画面に、端末の中だけで動く db と、
 // 用意しておいた作り直しの版を返す sample を渡す。サーバーにも外の API にもつながない。
 import { cardsFromBatch } from "./lib/cards.js";
+import { SAMPLE_LANGUAGES, sampleCardId } from "./lib/samples.js";
 
-const STORAGE_KEY = "cards.demo.db.v2";
-const PROJECT = "見本";
-const REGEN_DELAY_MS = 2500;
-const SCHEMA_MARK = "\n\nJSON only. Output schema:\n";
-const FALLBACK_REJECT = ["ほかの案がいい", "あとで決める"];
+const STORAGE_KEY = "cards.demo.db.v3";
 
 const data = new Map();
 const subscriptions = new Set();
@@ -37,14 +34,19 @@ function save() {
 }
 
 async function seed() {
-  const response = await fetch(new URL("./sample.json", import.meta.url));
-  const batch = await response.json();
+  const batches = await Promise.all(SAMPLE_LANGUAGES.map(async function (language) {
+    const response = await fetch(new URL("./sample/" + language + ".json", import.meta.url));
+    if (!response.ok) {
+      throw new Error("Demo sample unavailable: " + language);
+    }
+    return response.json();
+  }));
   const at = new Date().toISOString();
-  cardsFromBatch({ ...batch, project: PROJECT }, at, false).forEach(function (card, index) {
-    const { id, ...rest } = card;
-    data.set("cards/demo-" + (index + 1), rest);
+  batches.forEach(function (batch, index) {
+    for (const { id, ...card } of cardsFromBatch(batch, at, true)) {
+      data.set("cards/" + sampleCardId(SAMPLE_LANGUAGES[index], card.order), card);
+    }
   });
-  data.set("config/settings", { regen: "sample" });
   save();
 }
 
@@ -111,92 +113,11 @@ const db = {
   }
 };
 
-let reworks;
-
-function loadReworks() {
-  reworks ??= fetch(new URL("./reworks.json", import.meta.url)).then(function (response) {
-    return response.json();
-  });
-  return reworks;
-}
-
-function requestFrom(prompt) {
-  const end = prompt.lastIndexOf(SCHEMA_MARK);
-  const start = prompt.lastIndexOf("\n\n", end - 1) + 2;
-  return JSON.parse(prompt.slice(start, end));
-}
-
-function withNote(reasons, answer) {
-  const received = [];
-  if (answer?.reason?.trim()) {
-    received.push("選んだ理由: " + answer.reason.trim());
-  }
-  if (answer?.note?.trim()) {
-    received.push("受け取った付箋: " + answer.note.trim());
-  }
-  return received.concat(reasons).slice(0, 3);
-}
-
-function output(front, candidate, answer) {
-  return {
-    title: front.title ?? "",
-    question: front.question,
-    yes_means: front.yes_means ?? "",
-    premise: front.premise ?? "",
-    reasons: withNote(front.reasons ?? [], answer),
-    reject_reasons: (front.reject_reasons ?? FALLBACK_REJECT).slice(0, 3),
-    candidate
-  };
-}
-
-function remake(request, prepared) {
-  const { answer, versions } = request;
-  const last = versions.at(-1);
-  if (request.mode === "explain") {
-    return {
-      ...output({ ...last.front, ...prepared?.explain, reject_reasons: FALLBACK_REJECT }, last.candidate, null),
-      reasons: last.front.reasons.slice(0, 3)
-    };
-  }
-  const used = new Set(versions.map(function (version) { return version.candidate; }));
-  if (answer.kind === "no") {
-    const next = ["b", "c"].find(function (key) { return !used.has(key) && prepared?.[key]; });
-    if (next) {
-      return output(prepared[next], next, answer);
-    }
-    return output({
-      question: "この件は次の集まりで決める",
-      yes_means: "今は決めず、次の手伝いの集まりで、出た案を並べて話し合う。",
-      reasons: ["3 つの案がどれも合わなかった"]
-    }, "later", answer);
-  }
-  const refined = versions.filter(function (version) { return version.candidate === last.candidate; }).length > 1;
-  const next = prepared?.[last.candidate + "2"];
-  if (!refined && next) {
-    return output(next, last.candidate, answer);
-  }
-  return output({ ...last.front, reasons: ["付箋に合わせて言い方を直した版"] }, last.candidate, answer);
-}
-
-const sampler = {
-  async json(prompt) {
-    const [table] = await Promise.all([
-      loadReworks(),
-      new Promise(function (resolve) { setTimeout(resolve, REGEN_DELAY_MS); })
-    ]);
-    const request = requestFrom(prompt);
-    return remake(request, table[request.versions[0].front.title]);
-  }
-};
-
 window.claude = {
   async use(name) {
     if (name === "db") {
       await prepare();
       return db;
-    }
-    if (name === "sample") {
-      return sampler;
     }
     return name === "user" ? { async isOwner() { return true; } } : null;
   }

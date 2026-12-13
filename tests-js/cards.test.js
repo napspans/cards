@@ -6,7 +6,7 @@ import fs from "node:fs";
 import http from "node:http";
 import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
-import { SAMPLE_PROJECT, UNCLEAR_REASON } from "../lib/cards.js";
+import { UNCLEAR_REASON } from "../lib/cards.js";
 import { CardStore } from "../lib/store.js";
 import { regenerate, regenerationOptions } from "../regen.js";
 import { createCardsServer } from "../server.js";
@@ -135,6 +135,26 @@ test("push、山札の集計、公開カードを取得する", async () => {
   }
 });
 
+test("見本の API は4言語を入れ、指定した山札の印付きカードだけ戻す", async () => {
+  const path = "/api/sample/reload";
+  assert.deepEqual(await request(path, { payload: {} }), [200, { reloaded: 40 }]);
+  const [status, { piles }] = await request("/api/piles");
+  assert.equal(status, 200);
+  assert.equal(piles.length, 4);
+  const english = { project: "Sample", session: "Festival prep" };
+  const [sample] = store.listCards(english.project, english.session);
+  const [ordinary] = store.addCards({
+    ...batch(), ...english, cards: [{ id: "ordinary", sample: true, front: { question: "An ordinary card" } }]
+  });
+  store.answer(sample.id, 1, "yes");
+  store.answer(ordinary, 1, "yes");
+  assert.deepEqual(await request(path, { payload: english }), [200, { reloaded: 10 }]);
+  assert.equal(store.getCard(sample.id).status, "open");
+  assert.equal(store.getCard(ordinary).status, "answered");
+  assert.equal(store.getCard(ordinary).sample, false);
+  apiError(await request(path, { payload: { session: english.session } }), 400);
+});
+
 test("新旧のカードを前提付きで公開する", async () => {
   const input = batch();
   const premise = "今の状態。\n<em>新しい状態。</em>";
@@ -199,8 +219,8 @@ test("説明を二回作り直すと上限に達する", () => {
 
 test("見本は Claude を呼ばずに次の版を作る", async () => {
   const input = batch();
-  input.project = SAMPLE_PROJECT;
-  store.addCards(input);
+  input.project = "見本";
+  store.resetSample(input);
   let calls = 0;
   const options = regenerationOptions({
     backend: "claude-cli", waitForSample: async () => {}, log: () => {}, run: () => { calls += 1; }
@@ -220,7 +240,7 @@ test("見本は Claude を呼ばずに次の版を作る", async () => {
   assert.equal(calls, 0);
   assert.equal(latest.explain, true);
   assert.equal(latest.front.premise, "説明を足した版(見本)。");
-  assert.equal(store.reloadSample(SESSION), 2);
+  assert.equal(store.reloadSample(input.project, SESSION), 2);
   const reloaded = store.getCard(FIRST);
   assert.equal(reloaded.versions.length, 1);
   assert.ok(!("explain" in reloaded.versions[0]));
@@ -230,28 +250,22 @@ test("見本は Claude を呼ばずに次の版を作る", async () => {
 
 test("sample は通知せずに見本のカードだけを入れ直す", () => {
   const input = batch();
-  input.project = SAMPLE_PROJECT;
-  const [first] = store.addCards(input);
-  input.session = "別の見本";
-  input.cards = [{ id: "other-sample", front: { question: "古いカード" } }];
-  store.addCards(input);
+  input.project = "見本";
+  const [first] = store.resetSample(input);
   const outside = batch();
   outside.cards = [{ id: "outside", front: { question: "残すカード" } }];
   store.addCards(outside);
   const path = join(root, "sample-input.json");
 
-  writeJson(path, outside);
-  const invalid = cli(data, ["sample", path]);
-  assert.equal(invalid.status, 1);
-  assert.match(invalid.stderr, /見本/);
-  assert.equal(store.listCards(SAMPLE_PROJECT, SESSION).length, 2);
+  input.project = "Sample";
+  input.session = "別の見本";
   input.cards = [{ id: first, front: { question: "新しいカード" } }];
   writeJson(path, input);
   const replaced = cli(data, ["sample", path]);
   assert.equal(replaced.status, 0, replaced.stderr);
   assert.deepEqual(lines(replaced.stdout), [first]);
-  assert.deepEqual(store.listCards(SAMPLE_PROJECT, SESSION), []);
-  const cards = store.listCards(SAMPLE_PROJECT, "別の見本");
+  assert.deepEqual(store.listCards("見本", SESSION), []);
+  const cards = store.listCards(input.project, input.session);
   assert.equal(cards.length, 1);
   assert.equal(cards[0].versions[0].front.question, "新しいカード");
   assert.equal(store.getCard("outside").project, PROJECT);
@@ -492,9 +506,9 @@ test("作り直し係に文脈を渡し、次の版を未回答で追加する",
 test("none の印は見本の回答だけを作り直し中にする", async () => {
   store.addCards(batch());
   const sample = batch();
-  sample.project = SAMPLE_PROJECT;
+  sample.project = "見本";
   sample.cards = [{ id: "sample", front: { question: "見本の問い" } }];
-  store.addCards(sample);
+  store.resetSample(sample);
   store.touchHeartbeat("none");
   assert.deepEqual(await request("/api/health"), [200, { ok: true, regen: false }]);
   const [status, regular] = await answer({ kind: "no" });

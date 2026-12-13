@@ -120,7 +120,7 @@ test("既定の none は見本だけを作り直し、通常の通知を送る",
   const input = batch();
   input.project = "見本";
   input.cards = [{ id: "sample", front: { question: "見本の問い" } }];
-  store.addCards(input);
+  store.resetSample(input);
   store.answer("sample", 1, "direction", { regenAlive: true });
   store.notePush("P", "S", 1, true);
   const controller = new AbortController();
@@ -142,8 +142,8 @@ test("既定の none は見本だけを作り直し、通常の通知を送る",
   assert.equal(options.backend, "none");
   await runWorker(store, options, { signal: controller.signal });
   assert.equal(store.regenAlive(), false);
-  assert.equal(store.regenAlive("見本"), true);
-  assert.equal(store.regenAlive(pending.project), false);
+  assert.equal(store.regenAlive(store.getCard("sample")), true);
+  assert.equal(store.regenAlive(pending), false);
   assert.equal(store.getCard(FIRST).status, "answered");
   assert.equal(store.getCard(FIRST).regen_stop, "offline");
   assert.equal(store.getCard("sample").versions.at(-1).made_by, "見本の係");

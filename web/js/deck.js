@@ -2,30 +2,33 @@ import { countText, number, t } from "./i18n.js";
 import * as CardSound from "../sound.js";
 import { addSticky, cardNode, setFlipped } from "./card.js";
 import { bundlePositions, renderCleared, returnMinis } from "./cleared.js";
-import { KINDS, POLL_MS, reducedMotion, SAMPLE_PROJECT } from "./constants.js";
+import { KINDS, POLL_MS, reducedMotion } from "./constants.js";
 import { emitCardEvent, reportDeckProgress } from "./events.js";
 import { lanePanel, paintLane, setLane, stampCard } from "./lane.js";
 import { navigate, pileHash, zoom } from "./navigation.js";
-import { api, checkRegen, flushArtifactUpdates, flushPending, poll } from "./network.js";
+import { api, checkRegen, flushArtifactUpdates, poll, savePending } from "./network.js";
 import { isArtifact } from "./runtime.js";
 import { closeSheet, openFailed, settingsButton } from "./sheets.js";
 import { appendLayers, updateBins } from "./stacks.js";
 import { updateStampTool } from "./stamps.js";
-import { app, countStatus, laneItems, openCards, openIds, state, tabDestination } from "./state.js";
+import { app, countStatus, isSamplePile, laneItems, openCards, openIds, state, tabDestination } from "./state.js";
 import { el, soundButton, toast } from "./tools.js";
 
 async function reloadSample() {
-  if (state.sheet === "stamp") {
+  if (state.sheet === "stamp" || !isSamplePile()) {
     return;
   }
   const pile = state.pile;
-  flushPending();
   closeSheet();
   try {
+    await savePending();
+    if (state.pile !== pile || !isSamplePile()) {
+      return;
+    }
     await api("/api/sample/reload", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session: pile.session })
+      body: JSON.stringify({ project: pile.project, session: pile.session })
     });
   } catch (error) {
     toast(t("reloadFailed"));
@@ -122,13 +125,10 @@ function renderDeck(existing) {
   const titleBig = el("b");
   title.append(titleSmall, titleBig);
   bar.append(back, title);
-  if (state.pile.project === SAMPLE_PROJECT) {
-    const reload = reloadButton("icon");
-    reload.style.width = "auto";
-    reload.style.padding = "0 10px";
-    reload.style.fontSize = "13px";
-    bar.append(reload);
-  }
+  const reload = reloadButton("icon");
+  reload.style.width = "auto";
+  reload.style.padding = "0 10px";
+  reload.style.fontSize = "13px";
   const remain = el("div", "remain");
   const num = el("span", "num", "0");
   const remainLabel = el("span", "label");
@@ -195,6 +195,7 @@ function renderDeck(existing) {
 
   state.deckRefs = Object.assign(existing ?? {}, {
     bar: bar,
+    reload: reload,
     remain: remain,
     num: num,
     progress: progress,
@@ -237,6 +238,14 @@ export function updateDeck(insertedId) {
     return;
   }
   state.deckRefs.needsRefresh = false;
+  const { reload, remain } = state.deckRefs;
+  if (isSamplePile()) {
+    if (!reload.isConnected) {
+      remain.before(reload);
+    }
+  } else {
+    reload.remove();
+  }
   const items = laneItems();
   const total = state.cards.length;
   const open = openCards().length;

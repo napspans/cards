@@ -16,7 +16,7 @@ English | [日本語](SETUP.ja.md) | [简体中文](SETUP.zh-CN.md) | [한국어
    }
    ```
 
-4. Open the artifact as the owner and select “Load sample deck”. Alternatively, to load it with `db_write`, use `sample.json` as the `batch` in the next section and build the records with `cardsFromBatch(batch, at, true)`. Use only one method to load the sample.
+4. Open the artifact as the owner and select “Load sample deck” to add all four decks from `sample/ja.json`, `sample/en.json`, `sample/zh-CN.json`, and `sample/ko.json`.
 5. If the owner wants to enable rework for regular cards, select “Artifact (sample)” under “Regeneration backend” in Settings. The first call shows a permission prompt. The sample deck displays a predefined next version.
 
 ## Add cards

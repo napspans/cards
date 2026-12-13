@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { isObject, SAMPLE_PROJECT } from "./lib/cards.js";
+import { isObject } from "./lib/cards.js";
 import { isMain } from "./lib/entry.js";
 import { runCommand } from "./lib/process.js";
 import { SYSTEM_PROMPT } from "./lib/regen-prompt.js";
@@ -139,7 +139,7 @@ export async function regenerate(store, card, options) {
   const started = performance.now();
   const { id, regen: { token, mode = "remake" } } = card;
   const previous = card.versions.at(-1);
-  if (card.project !== SAMPLE_PROJECT && options.backend === "none") {
+  if (card.sample !== true && options.backend === "none") {
     store.stopRegeneration(id, token);
     return;
   }
@@ -148,10 +148,10 @@ export async function regenerate(store, card, options) {
   try {
     let result;
     let madeBy;
-    if (card.project === SAMPLE_PROJECT) {
+    if (card.sample === true) {
       await options.waitForSample();
       result = sampleResult(card, previous, mode);
-      madeBy = "見本の係";
+      madeBy = result.madeBy;
     } else {
       const prompt = promptFor(card, store.pileDecisions(card.project, card.session, card.id));
       if (options.backend === "api") {

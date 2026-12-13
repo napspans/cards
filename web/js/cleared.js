@@ -2,12 +2,12 @@ import { countText, t } from "./i18n.js";
 import * as CardSound from "../sound.js";
 import {
   CLEAR_DELAY_MS, CONFETTI_COUNT, CONFETTI_DELAY_SEC, GATHER_MS, KINDS, KIND_ORDER, MAX_MINI_CARDS,
-  reducedMotion, RETURN_MS, SAMPLE_PROJECT, STAMP_IMPACT_MS, STAMP_MS, WRAP_MS
+  reducedMotion, RETURN_MS, STAMP_IMPACT_MS, STAMP_MS, WRAP_MS
 } from "./constants.js";
 import { emitCardEvent } from "./events.js";
 import { setLane } from "./lane.js";
 import { miniCard } from "./stacks.js";
-import { answeredEntries, countAnswers, countStatus, state } from "./state.js";
+import { answeredEntries, countAnswers, countStatus, isSamplePile, state } from "./state.js";
 import { el, shortTime } from "./tools.js";
 
 export function renderCleared(stack, reloadButton) {
@@ -66,7 +66,7 @@ export function renderCleared(stack, reloadButton) {
     });
     actions.append(again);
   }
-  if (state.pile.project === SAMPLE_PROJECT) {
+  if (isSamplePile()) {
     actions.append(reloadButton("again reload"));
   }
   if (actions.childElementCount > 0) {

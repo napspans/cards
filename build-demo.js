@@ -10,7 +10,7 @@ const DIST = join(ROOT, "dist");
 const ARTIFACT = join(DIST, "artifact");
 const TARGET = join(DIST, "demo");
 const DLC = ["super-dopagaki", "tokyo-pixel", "wood"];
-const DEMO_FILES = ["demo.js", "demo.css", "reworks.json"];
+const DEMO_FILES = ["demo.js", "demo.css"];
 
 function build() {
   execFileSync(process.execPath, [join(ROOT, "build-artifact.js"), "--with", DLC.join(",")], { stdio: "inherit" });

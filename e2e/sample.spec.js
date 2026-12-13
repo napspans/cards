@@ -1,11 +1,13 @@
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, unlinkSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { CardStore } from "../lib/store.js";
 import { pullDown } from "./pull-gesture.js";
 
 test.use({ locale: "ja-JP", colorScheme: "dark" });
 
-const sample = JSON.parse(readFileSync(new URL("../sample.json", import.meta.url), "utf8"));
+const sample = JSON.parse(readFileSync(new URL("../sample/ja.json", import.meta.url), "utf8"));
+const english = JSON.parse(readFileSync(new URL("../sample/en.json", import.meta.url), "utf8"));
 const { project, session, cards } = sample;
 const firstCard = cards[0];
 const cardCount = cards.length;
@@ -19,7 +21,7 @@ const directions = {
 };
 
 test.beforeEach(() => {
-  execSync(process.env.CARDS_E2E_RESET || "node cards.js --data-dir .e2e-data sample sample.json", {
+  execSync(process.env.CARDS_E2E_RESET || "node cards.js --data-dir .e2e-data sample", {
     cwd: new URL("../", import.meta.url),
     stdio: "inherit",
     timeout: 15_000
@@ -348,7 +350,7 @@ test("貼った付箋の文を答えの一言に保存する", async ({ page, re
   await expectSaved(request, firstCard, { versions: [{ answer: { kind: "yes", note } }] });
 });
 
-test("残りをすべて流すと完了のスタンプが出る", async ({ page }) => {
+test("見本をすべて流すと完了し、再装填で元に戻る", async ({ page, request }) => {
   await openSample(page);
   for (let left = cardCount; left > 0; left -= 1) {
     await expect(topCard(page)).toBeVisible();
@@ -361,6 +363,46 @@ test("残りをすべて流すと完了のスタンプが出る", async ({ page 
   await expect(stamp).toBeVisible();
   await expect(stamp).toHaveCSS("opacity", "1");
   await expect(topCard(page)).toHaveCount(0);
+  const reload = page.locator(".main-cleared").getByRole("button", { name: "再装填", exact: true });
+  await expect(reload).toBeVisible();
+  await reload.tap();
+  await expectCount(page, "残り", cardCount);
+  await expect(topCard(page).locator(".card-title")).toHaveText(firstCard.front.title);
+  await expectSaved(request, firstCard, { status: "open", versions: [{ answer: null }] });
+});
+
+test("英語の見本をすべて流して再装填する", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cards.lang", "en"));
+  await page.goto("/");
+  await page.locator(".pile").filter({ hasText: english.session }).tap();
+  await expect(page.locator(".bar .title b")).toHaveText(english.session);
+  await expect(page.locator(".pile-zoom, .pile-zooming")).toHaveCount(0);
+  await expect(topCard(page).locator(".card-title")).toHaveText(english.cards[0].front.title);
+  for (let left = english.cards.length; left > 0; left -= 1) {
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".remain .num")).toHaveText(String(left - 1));
+  }
+  await page.locator(".main-cleared").getByRole("button", { name: "Reset", exact: true }).tap();
+  await expect(page.locator(".remain .num")).toHaveText(String(english.cards.length));
+  await expect(topCard(page).locator(".card-title")).toHaveText(english.cards[0].front.title);
+});
+
+test("見本という名前の通常の山札には再装填が出ない", async ({ page }) => {
+  const store = new CardStore(".e2e-data");
+  const ordinary = { ...sample, session: "通常の山札", cards: [{ ...firstCard, sample: true }] };
+  const [id] = store.addCards(ordinary);
+  try {
+    await page.goto("/");
+    await page.locator(".pile").filter({ hasText: ordinary.session }).tap();
+    await expect(page.locator(".pile-zoom, .pile-zooming")).toHaveCount(0);
+    await expect(topCard(page)).toBeVisible();
+    await expect(page.getByRole("button", { name: "再装填", exact: true })).toHaveCount(0);
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".main-cleared .bundle-stamp")).toHaveText("完了");
+    await expect(page.getByRole("button", { name: "再装填", exact: true })).toHaveCount(0);
+  } finally {
+    unlinkSync(store.cardPath(id));
+  }
 });
 
 test("カードを裏返して目的を読み、表に戻す", async ({ page }) => {

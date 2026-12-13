@@ -26,7 +26,7 @@ npx -p github:napspans/cards cards-server 127.0.0.1:8790 ./data
 ```sh
 git clone https://github.com/napspans/cards.git
 cd cards
-node cards.js sample sample.json
+node cards.js sample sample/zh-CN.json
 node server.js 127.0.0.1:8790 ./data
 ```
 
@@ -61,7 +61,7 @@ docker compose -f compose.example.yaml up -d cards-full
 - `cards-full` 镜像包含全部 DLC，访问地址为 `127.0.0.1:8790`。
 - `cards-with-mounted-packs` 使用仅包含本体的镜像，并以只读方式挂载本地 `packs/` 目录（`127.0.0.1:8791`）。
 - 卡片保存在挂载到 `/data` 的命名卷中。
-- 镜像只包含服务器，不含用于添加卡片的 `cards.js`。添加卡片时，把本地目录挂载到 `/data` 以替代命名卷，然后在本机运行 `node cards.js --data-dir <该目录> push <文件>`。添加示例卡组时，用 `sample sample.json` 替换 `push <文件>`。
+- 镜像只包含服务器，不含用于添加卡片的 `cards.js`。添加卡片时，把本地目录挂载到 `/data` 以替代命名卷，然后在本机运行 `node cards.js --data-dir <该目录> push <文件>`。用 `sample` 载入四种语言的示例牌组，或用 `sample sample/zh-CN.json` 仅载入简体中文版。
 
 ## 3. 作为 Claude Artifact 运行
 

@@ -55,7 +55,7 @@ test("同じ山札への push を一通にまとめる", async () => {
 });
 
 test("見本の山札は知らせない", async () => {
-  store.notePush("見本", "試し", 4, true);
+  store.resetSample();
   const { calls, run } = runner();
   assert.deepEqual(await flush(store, { env: CMD, run }), []);
   assert.deepEqual(calls, []);
