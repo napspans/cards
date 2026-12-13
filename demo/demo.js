@@ -2,8 +2,8 @@
 // 用意しておいた作り直しの版を返す sample を渡す。サーバーにも外の API にもつながない。
 import { cardsFromBatch } from "./lib/cards.js";
 
-const STORAGE_KEY = "cards.demo.db";
-const PROJECT = "デモ";
+const STORAGE_KEY = "cards.demo.db.v2";
+const PROJECT = "見本";
 const REGEN_DELAY_MS = 2500;
 const SCHEMA_MARK = "\n\nJSON only. Output schema:\n";
 const FALLBACK_REJECT = ["ほかの案がいい", "あとで決める"];
