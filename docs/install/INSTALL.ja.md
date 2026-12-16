@@ -72,3 +72,31 @@ docker compose -f compose.example.yaml up -d cards-full
 3. 音は、開いたあとに音のボタンを押すと鳴ります。
 
 カードは、Claude に [docs/guide/GUIDE.ja.md](../guide/GUIDE.ja.md) を渡して作らせ、SETUP の「カードを足す」の形で入れてもらいます。
+
+## 4. Claude Code のスキルで山札を作る
+
+1〜3 のどれかでページを開けるようにしたあと、Claude Code で次を打ちます。
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+新しいセッションで `/cards:add お祭りの屋台` のように話題を添えて打つか、「カードにして」と頼みます。話題を添えなければ、その会話で決めてほしいことがカードになります。
+
+初回だけ入れ先を聞かれ、答えが `~/.claude/cards.json` に残ります。変えるときはこのファイルを直します。
+
+```json
+{
+  "destination": { "type": "ssh", "host": "my-server", "cards_js": "~/cards/cards.js", "data_dir": "/srv/cards/data" },
+  "guide": "/home/me/my-guide.md"
+}
+```
+
+| 入れ先 | `destination` |
+|---|---|
+| この PC のフォルダ(Node.js 20 以上が要ります) | `{ "type": "folder", "data_dir": "<絶対パス>" }` |
+| ssh で入るサーバー | 上の例の形 |
+| Claude のアーティファクト | `{ "type": "artifact", "url": "<リンク>" }` |
+
+`guide` は、カードの書き方を自分用に変えたいときだけ書きます。省くと同梱の [GUIDE](../guide/GUIDE.ja.md) を使います。

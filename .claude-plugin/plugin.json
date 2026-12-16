@@ -1,0 +1,7 @@
+{
+  "name": "cards",
+  "description": "Turn the decisions an AI needs from you into a deck of cards you can swipe (Swipe-O-Matic / スワイプ承認君)",
+  "author": { "name": "napspans" },
+  "repository": "https://github.com/napspans/cards",
+  "license": "MIT"
+}

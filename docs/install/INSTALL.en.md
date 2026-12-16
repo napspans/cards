@@ -72,3 +72,31 @@ This option is for people without a server. Open it in the Claude app on iPhone 
 3. After opening the artifact, select the sound button to enable sound.
 
 Give Claude [docs/guide/GUIDE.en.md](../guide/GUIDE.en.md) to create cards, then have it add them as described in “Add cards” in SETUP.
+
+## 4. Create decks with the Claude Code skill
+
+Once the page opens with one of the options above, run these in Claude Code.
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+In a new session, type `/cards:add` with a topic, such as `/cards:add festival stalls`, or ask Claude to “make this into cards”. Without a topic, the decisions that conversation is waiting on become cards.
+
+The first time, it asks where to put the cards and saves the answer in `~/.claude/cards.json`. Edit this file to change it.
+
+```json
+{
+  "destination": { "type": "ssh", "host": "my-server", "cards_js": "~/cards/cards.js", "data_dir": "/srv/cards/data" },
+  "guide": "/home/me/my-guide.md"
+}
+```
+
+| Where the cards go | `destination` |
+|---|---|
+| A folder on this computer (requires Node.js 20 or later) | `{ "type": "folder", "data_dir": "<absolute path>" }` |
+| A server you reach over ssh | As in the example above |
+| A Claude artifact | `{ "type": "artifact", "url": "<link>" }` |
+
+Set `guide` only if you want your own card-writing rules. Without it, the bundled [GUIDE](../guide/GUIDE.en.md) is used.

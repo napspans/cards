@@ -72,3 +72,31 @@ docker compose -f compose.example.yaml up -d cards-full
 3. 打开后，点击声音按钮即可启用声音。
 
 把 [docs/guide/GUIDE.zh-CN.md](../guide/GUIDE.zh-CN.md) 交给 Claude，让它创建卡片，再按 SETUP 的「添加卡片」一节加入。
+
+## 4. 用 Claude Code 技能生成卡组
+
+先用上面任一方式让页面可以打开，然后在 Claude Code 中输入以下命令。
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+在新会话中输入 `/cards:add` 并附上主题，例如 `/cards:add 庙会的摊位`，或者对 Claude 说“做成卡片”。不附主题时，该对话中等你决定的事项会变成卡片。
+
+首次使用时会询问卡片放在哪里，并把回答保存到 `~/.claude/cards.json`。需要更改时请编辑此文件。
+
+```json
+{
+  "destination": { "type": "ssh", "host": "my-server", "cards_js": "~/cards/cards.js", "data_dir": "/srv/cards/data" },
+  "guide": "/home/me/my-guide.md"
+}
+```
+
+| 存放位置 | `destination` |
+|---|---|
+| 本机文件夹（需要 Node.js 20 或更高版本） | `{ "type": "folder", "data_dir": "<绝对路径>" }` |
+| 通过 ssh 连接的服务器 | 如上例 |
+| Claude Artifact | `{ "type": "artifact", "url": "<链接>" }` |
+
+只有想使用自己的卡片编写规则时才需要写 `guide`。省略时使用附带的 [GUIDE](../guide/GUIDE.zh-CN.md)。

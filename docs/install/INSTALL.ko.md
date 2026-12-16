@@ -72,3 +72,31 @@ docker compose -f compose.example.yaml up -d cards-full
 3. 아티팩트를 연 뒤 소리 버튼을 누르면 소리가 켜집니다.
 
 Claude에 [docs/guide/GUIDE.ko.md](../guide/GUIDE.ko.md)를 주어 카드를 만들게 한 뒤, SETUP의 ‘카드 추가’ 절에 따라 넣어 달라고 합니다.
+
+## 4. Claude Code 스킬로 카드 묶음 만들기
+
+위의 방식 중 하나로 페이지를 열 수 있게 한 뒤, Claude Code에서 다음을 입력합니다.
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+새 세션에서 `/cards:add 축제 노점`처럼 주제를 붙여 입력하거나 “카드로 만들어 줘”라고 부탁합니다. 주제를 붙이지 않으면 그 대화에서 결정이 필요한 항목이 카드가 됩니다.
+
+처음 한 번만 카드를 넣을 위치를 묻고, 답을 `~/.claude/cards.json`에 저장합니다. 바꾸려면 이 파일을 수정합니다.
+
+```json
+{
+  "destination": { "type": "ssh", "host": "my-server", "cards_js": "~/cards/cards.js", "data_dir": "/srv/cards/data" },
+  "guide": "/home/me/my-guide.md"
+}
+```
+
+| 넣을 위치 | `destination` |
+|---|---|
+| 이 컴퓨터의 폴더(Node.js 20 이상 필요) | `{ "type": "folder", "data_dir": "<절대 경로>" }` |
+| ssh로 접속하는 서버 | 위 예시의 형식 |
+| Claude 아티팩트 | `{ "type": "artifact", "url": "<링크>" }` |
+
+`guide`는 카드 작성 규칙을 직접 정하고 싶을 때만 적습니다. 생략하면 함께 제공되는 [GUIDE](../guide/GUIDE.ko.md)를 사용합니다.

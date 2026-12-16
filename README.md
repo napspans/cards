@@ -39,6 +39,17 @@ AI に聞かれる確認を 1 枚ずつのカードにして、スマホでス�
 
 ### AI にカードを作らせる
 
+Claude Code では、同梱のスキルを入れると、頼むだけで山札ができます。
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+入れたら `/cards:add 決めたい話` と打つか、「カードにして」と頼みます。初回だけ、カードを入れる場所を聞かれます。詳しくは[導入の手順](docs/install/INSTALL.ja.md#4-claude-code-のスキルで山札を作る)へ。
+
+スキルを使わないとき:
+
 - カードの作り方の決まり: [docs/guide/GUIDE.ja.md](docs/guide/GUIDE.ja.md)。AI にこのファイルを渡すと、そのとおりにカードを作って山札に入れます。
 - アーティファクト版を AI に用意させる説明書: [docs/artifact/SETUP.ja.md](docs/artifact/SETUP.ja.md)。
 - サーバー版にカードを入れる: `node cards.js push <ファイル>`、答えを取る: `node cards.js pull --project <名前> --session <名前>`。
@@ -87,6 +98,17 @@ There are three ways to run it. See the [installation instructions](docs/install
 Cards has no built-in login. If you make it accessible remotely, put a service such as Cloudflare Access in front of it so only you can open it.
 
 ### Have an AI create cards
+
+In Claude Code, install the bundled skill and you can get a deck just by asking.
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+Then type `/cards:add <what you want to decide>`, or ask Claude to “make this into cards”. The first time, it asks where your cards are kept. See the [installation instructions](docs/install/INSTALL.en.md#4-create-decks-with-the-claude-code-skill).
+
+Without the skill:
 
 - Card creation rules are in [docs/guide/GUIDE.en.md](docs/guide/GUIDE.en.md). Give this file to your AI and it will follow the rules to create cards and put them in a deck.
 - To have an AI set up the artifact version, give it [docs/artifact/SETUP.en.md](docs/artifact/SETUP.en.md).
@@ -137,6 +159,17 @@ Cards 没有内置登录功能。开放外部访问时，请在前面加上 Clou
 
 ### 让 AI 创建卡片
 
+在 Claude Code 中安装附带的技能后，只要提出请求就能生成卡组。
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+安装后输入 `/cards:add 想决定的事`，或者对 Claude 说“做成卡片”。首次使用时会询问卡片存放在哪里。详见[安装指南](docs/install/INSTALL.zh-CN.md#4-用-claude-code-技能生成卡组)。
+
+不使用技能时：
+
 - 卡片编写规则见 [docs/guide/GUIDE.zh-CN.md](docs/guide/GUIDE.zh-CN.md)。把这个文件交给 AI，它就会按规则创建卡片并加入卡组。
 - 要让 AI 准备 Artifact 版，请把 [docs/artifact/SETUP.zh-CN.md](docs/artifact/SETUP.zh-CN.md) 交给它。
 - 向服务器版添加卡片用 `node cards.js push <文件>`，读取回答用 `node cards.js pull --project <名称> --session <名称>`。
@@ -185,6 +218,17 @@ Cards 没有内置登录功能。开放外部访问时，请在前面加上 Clou
 Cards에는 자체 로그인 기능이 없습니다. 외부에서 접속할 수 있게 하려면 Cloudflare Access 같은 서비스를 앞단에 두어 본인만 열 수 있도록 설정합니다.
 
 ### AI에게 카드 만들기 맡기기
+
+Claude Code에서는 함께 제공되는 스킬을 설치하면 부탁만 해도 카드 묶음이 만들어집니다.
+
+```
+/plugin marketplace add napspans/cards
+/plugin install cards@napspans
+```
+
+설치한 뒤 `/cards:add 정하고 싶은 내용`을 입력하거나 “카드로 만들어 줘”라고 부탁합니다. 처음 한 번만 카드를 넣을 위치를 묻습니다. 자세한 내용은 [설치 안내](docs/install/INSTALL.ko.md#4-claude-code-스킬로-카드-묶음-만들기)를 참고하세요.
+
+스킬을 쓰지 않을 때:
 
 - 카드 작성 규칙은 [docs/guide/GUIDE.ko.md](docs/guide/GUIDE.ko.md)에 있습니다. AI에게 이 파일을 주면 규칙에 따라 카드를 만들어 카드 묶음에 넣습니다.
 - AI에게 아티팩트 버전의 준비를 맡기려면 [docs/artifact/SETUP.ko.md](docs/artifact/SETUP.ko.md)를 전달합니다.
