@@ -74,6 +74,9 @@ export function attachPullRefresh(refresh) {
         return;
       }
       gesture.pulling = true;
+      if (gesture.home) {
+        surface.dispatchEvent(new Event("pullstart"));
+      }
     }
     event.preventDefault();
     const distance = Math.min(limit, Math.max(0, dy / 2));

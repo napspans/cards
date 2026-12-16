@@ -18,7 +18,16 @@
   pointer-events: auto;
 }
 
-.demo-bar[hidden] {
+.home {
+  padding-bottom: 56px;
+}
+
+.toast:has(.toast-action) {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
+}
+
+.demo-bar[hidden],
+body:has(.shelf-action) .demo-bar {
   display: none;
 }
 

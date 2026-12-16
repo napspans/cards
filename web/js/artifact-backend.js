@@ -6,12 +6,14 @@ import {
   unanswerCard, validateVersion
 } from "../lib/cards.js";
 import { listCards, listPiles, pileDecisions, publicCard, samePile, timestamp } from "../lib/card-views.js";
+import { shelfRequest, shelve, unshelve, validateShelf } from "../lib/shelf.js";
 import { SYSTEM_PROMPT } from "../lib/regen-prompt.js";
 import { OUTPUT_SCHEMA, promptFor, resultFromOutput, sampleResult } from "../lib/regeneration.js";
 import { SAMPLE_LANGUAGES, sampleCardId } from "../lib/samples.js";
 import { withRegenerationClaim } from "./artifact-claim.js";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
+const SHELF_PATH = "config/shelf";
 const SETTINGS_PATH = "config/settings";
 const CARD_ACTION = /^\/api\/cards\/([^/]+)\/(answer|unanswer|retry)$/;
 const SYSTEM = SYSTEM_PROMPT;
@@ -169,6 +171,25 @@ export function createArtifactBackend(claude) {
     });
   }
 
+  async function readShelf(doc) {
+    const snapshot = requireFresh(await doc.get());
+    return snapshot.exists ? validateShelf(snapshot.data()) : { piles: [] };
+  }
+
+  function setShelf(input) {
+    const { piles, shelved } = shelfRequest(input);
+    return write(SHELF_PATH, async function (doc) {
+      const current = await readShelf(doc);
+      const result = shelved
+        ? shelve(current, piles, timestamp(), await freshCards(await database()))
+        : unshelve(current, piles);
+      if (result.changed.length) {
+        await doc.set(result.shelf);
+      }
+      return { piles: result.changed };
+    });
+  }
+
   async function loadSamples() {
     return write("config/sampleReload", async function () {
       const connection = await database();
@@ -192,6 +213,7 @@ export function createArtifactBackend(claude) {
           }
         });
       }
+      await setShelf({ piles: batches, shelved: false });
       return { reloaded: missing.length };
     });
   }
@@ -298,6 +320,11 @@ export function createArtifactBackend(claude) {
     }
     try {
       const connection = await database();
+      connection.collection("config").onSnapshot(function (snapshot) {
+        if (!ended && visibleCards && snapshot.metadata?.fromCache === false && !snapshot.metadata.hasPendingWrites) {
+          onCards();
+        }
+      }, end);
       connection.collection("cards").onSnapshot(function (snapshot) {
         if (ended) {
           return;
@@ -329,7 +356,9 @@ export function createArtifactBackend(claude) {
         return settings();
       }
       if (url.pathname === "/api/piles") {
-        return { piles: listPiles(await cardsForView(options?.fresh)) };
+        const cards = await cardsForView(options?.fresh);
+        const shelf = await readShelf((await database()).doc(SHELF_PATH));
+        return { piles: listPiles(cards, shelf) };
       }
       if (url.pathname === "/api/cards") {
         const project = requireText(url.searchParams.get("project"), "project");
@@ -341,6 +370,9 @@ export function createArtifactBackend(claude) {
     } else if (method === "POST") {
       if (url.pathname === "/api/settings") {
         return setSettings(answerBody(options).regen);
+      }
+      if (url.pathname === "/api/shelf") {
+        return setShelf(answerBody(options));
       }
       if (url.pathname === "/api/sample/reload") {
         const { project, session } = answerBody(options);

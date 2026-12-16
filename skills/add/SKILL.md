@@ -57,6 +57,8 @@ Write the JSON as UTF-8 to a file in your scratch or system temporary folder, ne
 
 ## 5. Put them in
 
+If the requested deck is archived, cards go to the first available numbered name in that project (for example, `Trip 2`). Use the actual destination from the successful push’s stderr or the artifact script’s `destination.session`.
+
 Push once. If a push reports an error, show it and stop; do not switch to another destination. If it is unclear whether a push went through, look at the deck before trying again, because pushing twice duplicates the cards.
 
 **folder** (needs Node.js 20 or later)
@@ -81,6 +83,6 @@ Read "Add cards" in `docs/artifact/SETUP.en.md` in the plugin folder and follow 
 
 ## 6. Check and report
 
-List the decks again and confirm that the number of unanswered cards grew by the number you pushed. Read one new card back and confirm that its text is intact (`pull --json --project "<project>" --session "<session>"` for folder and ssh; without `--json` only the headline is shown). Then delete the temporary file.
+List the decks again and check the increase in unanswered cards against the number pushed in the actual destination deck. Use that same deck for the readback and report. Read one new card back and confirm that its text is intact (`pull --json --project "<project>" --session "<session>"` for folder and ssh; without `--json` only the headline is shown). Then delete the temporary file.
 
-Tell the user the deck's name and how many cards went in, plus any questions held back. Do not repeat the questions in the chat, and do not fetch the answers until the user asks.
+Tell the user the actual deck name and how many cards went in, plus any questions held back. Do not repeat the questions in the chat, and do not fetch the answers until the user asks.

@@ -130,4 +130,5 @@ Claude처럼 카드를 만드는 AI가 승인돌이에 카드 묶음을 넣을 �
 
 ## 카드 넣기
 - 서버 버전에서는 `node cards.js push <입력 JSON>`을 실행합니다. 넣은 뒤 `node cards.js piles`로 카드 수를 확인합니다.
+- `node cards.js shelve --project P --session S`로 카드 묶음을 보관하고 `node cards.js unshelve --project P --session S`로 복원합니다. `node cards.js piles --json`으로 보관 시각을 확인할 수 있습니다.
 - 아티팩트 버전에서는 [Claude용 설명서](../artifact/SETUP.ko.md)의 ‘카드 추가’ 절을 따릅니다.

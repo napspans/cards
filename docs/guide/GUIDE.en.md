@@ -130,4 +130,5 @@ The owner can also tap the card to flip it and read the back. Use plain sentence
 
 ## Add cards
 - Server version. Run `node cards.js push <input JSON>`, then use `node cards.js piles` to check the card count.
+- Archive a deck with `node cards.js shelve --project P --session S` and restore it with `node cards.js unshelve --project P --session S`. Run `node cards.js piles --json` to see archive times.
 - Artifact version. Follow “Add cards” in the [instructions for Claude](../artifact/SETUP.en.md).

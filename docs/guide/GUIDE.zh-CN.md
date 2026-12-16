@@ -130,4 +130,5 @@
 
 ## 加入卡片
 - 服务器版：运行 `node cards.js push <输入 JSON>`，加入后用 `node cards.js piles` 核对卡片数量。
+- 用 `node cards.js shelve --project P --session S` 归档卡组，用 `node cards.js unshelve --project P --session S` 恢复卡组。运行 `node cards.js piles --json` 可查看归档时间。
 - Artifact 版：按[给 Claude 的说明](../artifact/SETUP.zh-CN.md)中的「添加卡片」一节操作。

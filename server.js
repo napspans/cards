@@ -186,6 +186,11 @@ function get(response, store, webDir, catalog, path, query) {
 }
 
 async function post(request, response, store, path) {
+  if (path === "/api/shelf") {
+    const piles = store.setShelf(await answerBody(request));
+    json(response, 200, { piles });
+    return;
+  }
   if (path === "/api/sample/reload") {
     const { project, session } = await answerBody(request);
     const reloaded = project === undefined && session === undefined

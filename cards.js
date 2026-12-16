@@ -20,7 +20,9 @@ const PACK_COMMANDS = new Set(["add", "remove", "packs"]);
 const COMMAND_OPTIONS = {
   push: {},
   sample: {},
-  piles: {},
+  piles: { "--json": "flag" },
+  shelve: PILE_OPTIONS,
+  unshelve: PILE_OPTIONS,
   pull: { ...PILE_OPTIONS, "--json": "flag", "--include-archived": "flag" },
   archive: { ...PILE_OPTIONS, "--ids": "list" },
   add: { "--packs-dir": "text", "--from": "text", "--force": "flag" },
@@ -33,10 +35,10 @@ const HELP = {
   add: "usage: cards.js add 名前 [--from フォルダ] [--force] [--packs-dir フォルダ]",
   remove: "usage: cards.js remove 名前 [--packs-dir フォルダ]",
   packs: "usage: cards.js packs [--packs-dir フォルダ]",
-  root: `usage: cards.js [-h] [--data-dir フォルダ] {push,sample,piles,pull,archive} ...
+  root: `usage: cards.js [-h] [--data-dir フォルダ] {push,sample,piles,pull,archive,shelve,unshelve} ...
 
 positional arguments:
-  {push,sample,piles,pull,archive}
+  {push,sample,piles,pull,archive,shelve,unshelve}
 
 options:
   -h, --help            show this help message and exit
@@ -76,10 +78,13 @@ positional arguments:
 options:
   -h, --help       show this help message and exit
   --data-dir フォルダ`,
-  piles: `usage: cards.js piles [-h] [--data-dir フォルダ]
+  shelve: "usage: cards.js shelve [-h] [--data-dir フォルダ] --project PROJECT --session SESSION",
+  unshelve: "usage: cards.js unshelve [-h] [--data-dir フォルダ] --project PROJECT --session SESSION",
+  piles: `usage: cards.js piles [-h] [--json] [--data-dir フォルダ]
 
 options:
   -h, --help       show this help message and exit
+  --json
   --data-dir フォルダ`
 };
 
@@ -175,7 +180,8 @@ function readBatch(file) {
 
 function printPiles(piles) {
   for (const pile of piles) {
-    console.log(pile.project + " / " + pile.session);
+    const suffix = pile.shelved_at ? " [アーカイブ " + pile.shelved_at + "]" : "";
+    console.log(pile.project + " / " + pile.session + suffix);
     console.log(
       "  未回答 " + pile.open + " / 承認 " + pile.yes + " / 方向は合ってる " + pile.direction +
       " / 否認 " + pile.no + " / 保留 " + pile.hold + " / 作り直し中 " + pile.regenerating +
@@ -247,18 +253,35 @@ function run({ command, file, values }) {
   }
   const store = new CardStore(values["--data-dir"]);
   if (command === "push" || command === "sample") {
+    const batch = file === undefined ? undefined : readBatch(file);
     const ids = command === "push"
-      ? store.addCards(readBatch(file), { notice: true })
-      : store.resetSample(file === undefined ? undefined : readBatch(file));
+      ? store.addCards(batch, { notice: true })
+      : store.resetSample(batch);
+    if (command === "push" && ids.length) {
+      const { session } = store.getCard(ids[0]);
+      if (session !== batch.session) {
+        console.error("「" + batch.session + "」はアーカイブ済みのため、「" + session + "」に入れました。");
+      }
+    }
     for (const id of ids) {
       console.log(id);
     }
   } else if (command === "piles") {
-    printPiles(store.listPiles());
+    const piles = store.listPiles();
+    if (values["--json"]) {
+      console.log(JSON.stringify({ piles }, null, 2));
+    } else {
+      printPiles(piles);
+    }
   } else {
     const project = requireText(values["--project"], "プロジェクト名");
     const session = requireText(values["--session"], "セッション名");
-    if (command === "pull") {
+    if (command === "shelve" || command === "unshelve") {
+      const changed = store.setShelf({ piles: [{ project, session }], shelved: command === "shelve" });
+      for (const pile of changed) {
+        console.log(pile.project + " / " + pile.session);
+      }
+    } else if (command === "pull") {
       const cards = store.listCards(project, session, values["--include-archived"]);
       if (values["--json"]) {
         console.log(JSON.stringify({ cards }, null, 2));

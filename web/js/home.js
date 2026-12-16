@@ -2,6 +2,7 @@ import { countText, number, t } from "./i18n.js";
 import * as CardSound from "../sound.js";
 import { pileFace, pileSeed, wrappedBundle } from "./cleared.js";
 import { DAY_MS, HOME_VIEWS, HOME_VIEW_STORAGE_KEY } from "./constants.js";
+import { createHomeShelf } from "./home-shelf.js";
 import { settingsButton } from "./sheets.js";
 import { navigate, pileHash, zoom } from "./navigation.js";
 import { api, flushArtifactUpdates } from "./network.js";
@@ -11,6 +12,8 @@ import { app, state } from "./state.js";
 import { dateText, el, nowString, soundButton, toast } from "./tools.js";
 
 const savedHomeView = localStorage.getItem(HOME_VIEW_STORAGE_KEY);
+const shelf = createHomeShelf(redrawHome, refreshHomePiles);
+let shelfOpen = false;
 let homeScroll = 0;
 let homePiles = null;
 let homeRefreshNumber = 0;
@@ -24,7 +27,7 @@ export function refreshHomePiles(options) {
 }
 
 export async function loadHome(move, number = state.routeNumber, options) {
-  const refreshNumber = options ? ++homeRefreshNumber : homeRefreshNumber;
+  const refreshNumber = ++homeRefreshNumber;
   let data;
   try {
     data = await api("/api/piles", options);
@@ -114,7 +117,9 @@ function sampleButton() {
   return button;
 }
 
-export function refreshHomeLanguage() {
+export { redrawHome as refreshHomeLanguage };
+
+function redrawHome() {
   if (app.querySelector(".home") && homePiles) {
     homeScroll = app.querySelector(".home")?.scrollTop ?? homeScroll;
     renderHome(homePiles);
@@ -127,6 +132,10 @@ function renderHome(piles, selectedKey) {
   homePiles = piles;
   state.deckRefs = null;
   clearInterval(state.pollTimer);
+  const active = piles.filter(pile => !pile.shelved_at);
+  const shelved = piles.filter(pile => pile.shelved_at);
+  const home = el("div", "home");
+  shelf.prepare(home, piles);
   const bar = homeBar();
   const viewButton = el("button", "icon view-button", HOME_VIEWS[homeView].label);
   viewButton.addEventListener("click", function () {
@@ -138,8 +147,8 @@ function renderHome(piles, selectedKey) {
   });
   bar.querySelector(".title").after(viewButton);
 
-  const home = el("div", "home");
-  const total = piles.reduce(function (sum, pile) {
+  const action = shelf.controls(bar, viewButton, piles);
+  const total = active.reduce(function (sum, pile) {
     return sum + pile.open;
   }, 0);
   home.append(el("p", "total", total > 0 ? countText("homeTotal", total) : t("noneToAnswer")));
@@ -148,6 +157,10 @@ function renderHome(piles, selectedKey) {
   home.append(list);
   const selected = renderPiles(selectedKey);
   app.replaceChildren(bar, home);
+  if (action) {
+    app.append(action);
+    shelf.update();
+  }
   app.inert = state.sheet === "settings";
   home.scrollTop = homeScroll;
   if (selected) {
@@ -169,7 +182,7 @@ function renderHome(piles, selectedKey) {
     }
 
     let target = null;
-    const groups = homeGroups(piles, HOME_VIEWS[homeView].key).map(function ([heading, items]) {
+    function pileGrid(items) {
       const grid = el("div", "pile-grid");
       items.forEach(function (pile) {
         const tile = pileTile(pile);
@@ -178,6 +191,11 @@ function renderHome(piles, selectedKey) {
         }
         grid.append(tile);
       });
+      return grid;
+    }
+
+    const groups = homeGroups(active, HOME_VIEWS[homeView].key).map(function ([heading, items]) {
+      const grid = pileGrid(items);
       if (heading === null) {
         return grid;
       }
@@ -185,6 +203,22 @@ function renderHome(piles, selectedKey) {
       section.append(el("h2", null, heading), grid);
       return section;
     });
+    if (shelved.length) {
+      const toggle = el("button", "shelf-toggle", countText("shelfCount", shelved.length));
+      toggle.dataset.testid = "shelf-toggle";
+      const grid = pileGrid(shelved);
+      grid.dataset.testid = "shelf-piles";
+      function showShelf() {
+        toggle.setAttribute("aria-expanded", String(shelfOpen));
+        grid.hidden = !shelfOpen;
+      }
+      toggle.addEventListener("click", function () {
+        shelfOpen = !shelfOpen;
+        showShelf();
+      });
+      showShelf();
+      groups.push(toggle, grid);
+    }
     list.replaceChildren(...groups);
     return target;
   }
@@ -209,10 +243,9 @@ function pileTile(pile) {
     picture.append(pileFace(pile, pile, el("div", "pile-number", number(pile.open))));
   }
   tile.append(picture);
-  tile.addEventListener("click", function () {
+  return shelf.wrap(tile, pile, function () {
     CardSound.unlock();
     homeScroll = tile.closest(".home").scrollTop;
     navigate(pileHash(pile.project, pile.session), picture);
   });
-  return tile;
 }

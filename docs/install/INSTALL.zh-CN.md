@@ -33,6 +33,7 @@ node server.js 127.0.0.1:8790 ./data
 在浏览器中打开 `http://127.0.0.1:8790`。
 
 - 第一个参数是监听地址，第二个参数是卡片数据目录。省略时，服务器使用环境变量 `CARDS_LISTEN`（默认值为 `127.0.0.1:8790`）和 `CARDS_DATA_DIR`。
+- 用 `node cards.js shelve --project P --session S` 归档卡组，用 `node cards.js unshelve --project P --session S` 恢复卡组。运行 `node cards.js piles --json` 可查看归档时间。
 - 执行 `node cards.js add wood` 添加 DLC（`tokyo-pixel` 和 `super-dopagaki` 同理）。用 `node cards.js packs` 查看已安装的 DLC，用 `node cards.js remove <名称>` 移除。
 - 要从手机打开 Cards，可以监听同一局域网内的 IP 地址，也可以使用 Cloudflare Tunnel 和 Cloudflare Access 等服务，将访问权限限制为你本人。Cards 没有内置登录功能。
 

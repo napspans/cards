@@ -6,7 +6,7 @@ import { BUILTIN_IDS, readPack } from "./lib/packs.js";
 const ROOT = fs.realpathSync(fileURLToPath(new URL("./", import.meta.url)));
 const DIST = join(ROOT, "dist");
 const TARGET = join(DIST, "artifact");
-const BROWSER_LIBS = ["cards.js", "card-views.js", "regen-prompt.js", "regeneration.js", "samples.js"];
+const BROWSER_LIBS = ["cards.js", "card-views.js", "shelf.js", "regen-prompt.js", "regeneration.js", "samples.js"];
 
 function requestedPacks(args) {
   if (args.length === 0) {

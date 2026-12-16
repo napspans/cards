@@ -33,6 +33,7 @@ node server.js 127.0.0.1:8790 ./data
 브라우저에서 `http://127.0.0.1:8790`을 엽니다.
 
 - 첫 번째 인수는 수신 주소이고, 두 번째는 카드 데이터 디렉터리입니다. 생략하면 환경 변수 `CARDS_LISTEN`(기본값 `127.0.0.1:8790`)과 `CARDS_DATA_DIR`을 사용합니다.
+- `node cards.js shelve --project P --session S`로 카드 묶음을 보관하고 `node cards.js unshelve --project P --session S`로 복원합니다. `node cards.js piles --json`으로 보관 시각을 확인할 수 있습니다.
 - DLC를 추가하려면 `node cards.js add wood`를 실행합니다. `tokyo-pixel`과 `super-dopagaki`도 같은 방식으로 추가합니다. 설치된 DLC는 `node cards.js packs`로 확인하고, `node cards.js remove <이름>`으로 제거합니다.
 - 휴대전화에서 열려면 같은 LAN의 IP 주소에서 연결을 수신하거나, Cloudflare Tunnel과 Cloudflare Access 같은 서비스를 사용해 본인만 열 수 있게 설정합니다. Cards에는 자체 로그인 기능이 없습니다.
 

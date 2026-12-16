@@ -130,4 +130,5 @@
 
 ## 入れる
 - サーバー版: `node cards.js push <入力の JSON>`。入れたあと `node cards.js piles` で枚数が合っているのを見る。
+- `node cards.js shelve --project P --session S` で山札をアーカイブし、`node cards.js unshelve --project P --session S` で戻す。`node cards.js piles --json` でアーカイブした時刻も確認できる。
 - アーティファクト版: [Claude 向けの説明書](../artifact/SETUP.ja.md)の「カードを足す」。

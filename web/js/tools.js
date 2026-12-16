@@ -40,13 +40,23 @@ export function dateText(day, withYear = false) {
   }).format(new Date(day + "T00:00:00Z"));
 }
 
-export function toast(message) {
+export function toast(message, action) {
   toastBox.textContent = message;
+  if (action) {
+    const button = el("button", "toast-action", action.label);
+    button.dataset.testid = "toast-action";
+    button.addEventListener("click", function () {
+      clearTimeout(toastTimer);
+      toastBox.hidden = true;
+      action.run();
+    }, { once: true });
+    toastBox.append(button);
+  }
   toastBox.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () {
     toastBox.hidden = true;
-  }, TOAST_MS);
+  }, action?.duration ?? TOAST_MS);
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";

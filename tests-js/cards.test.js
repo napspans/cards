@@ -117,7 +117,7 @@ test("push、山札の集計、公開カードを取得する", async () => {
   assert.deepEqual(await request("/api/health"), [200, { ok: true, regen: false }]);
   assert.deepEqual(await pile(), {
     project: PROJECT, session: SESSION, open: 2, yes: 0, no: 0, direction: 0, hold: 0,
-    regenerating: 0, failed: 0, archived: 0, last_answered_at: null, last_pushed_at: store.getCard(FIRST).origin.at
+    regenerating: 0, failed: 0, archived: 0, shelved_at: null, last_answered_at: null, last_pushed_at: store.getCard(FIRST).origin.at
   });
   const [status, { cards }] = await request("/api/cards?" + QUERY);
   assert.equal(status, 200);
@@ -751,4 +751,148 @@ test("ID を指定した archive は山札と全 ID を検証する", async () =
   const archived = cli(data, args);
   assert.equal(archived.status, 0, archived.stderr);
   assert.deepEqual(lines(archived.stdout), [FIRST]);
+});
+
+const firstPile = { project: PROJECT, session: SESSION };
+const secondPile = { project: PROJECT, session: SESSION + " 2" };
+
+function extraCard(pile = firstPile) {
+  return { ...pile, origin: ORIGIN, cards: [{ front: { question: "追加しますか？" } }] };
+}
+
+test("山札をまとめて一度だけ保存し、再指定で時刻を変えず、変更分だけを返す", async function (context) {
+  store.addCards(batch());
+  store.addCards(extraCard(secondPile));
+  assert.equal((await pile()).shelved_at, null);
+  assert.equal(fs.existsSync(store.shelfPath), false);
+  const rename = context.mock.method(fs, "renameSync");
+  const writes = function () {
+    return rename.mock.calls.filter(call => call.arguments[1] === store.shelfPath).length;
+  };
+  const piles = [firstPile, secondPile];
+  const body = { piles: [...piles, firstPile], shelved: true };
+  instant = new Date("2026-12-16T15:10:11Z");
+  assert.deepEqual(store.setShelf(body), piles);
+  assert.equal(writes(), 1);
+  const saved = JSON.parse(fs.readFileSync(store.shelfPath));
+  assert.deepEqual(saved.piles, piles.map(name => ({ ...name, shelved_at: "2026-12-17 00:10:11" })));
+  instant = new Date("2026-12-17T07:00:00Z");
+  assert.deepEqual(store.setShelf(body), []);
+  assert.equal(writes(), 1);
+  assert.deepEqual(store.readShelf(), saved);
+  const payload = { ...body, shelved: false };
+  assert.deepEqual(await request("/api/shelf", { payload }), [200, { piles }]);
+  assert.deepEqual(await request("/api/shelf", { payload }), [200, { piles: [] }]);
+  assert.equal(writes(), 2);
+  assert.deepEqual(store.readShelf(), { piles: [] });
+});
+
+test("山札の不正な指定や存在しない山札を含む操作は全体を拒む", async function () {
+  store.addCards(batch());
+  for (const payload of [
+    {}, null, { piles: [], shelved: true }, { piles: firstPile, shelved: false },
+    { piles: [firstPile], shelved: 1 }, { piles: [firstPile], shelved: "false" },
+    { piles: [firstPile, null], shelved: true },
+    { piles: [{ ...firstPile, project: "   " }], shelved: true },
+    { piles: [{ ...firstPile, session: 2 }], shelved: false },
+    { piles: [{ ...firstPile, session: "a".repeat(65536) }], shelved: true }
+  ]) {
+    apiError(await request("/api/shelf", { payload }), 400);
+  }
+  const payload = { piles: [firstPile, secondPile], shelved: true };
+  apiError(await request("/api/shelf", { payload }), 404);
+  assert.equal(fs.existsSync(store.shelfPath), false);
+  assert.deepEqual(await request("/api/shelf", { payload: { ...payload, piles: [firstPile] } }),
+    [200, { piles: [firstPile] }]);
+  const original = fs.readFileSync(store.shelfPath);
+  apiError(await request("/api/shelf", { payload }), 404);
+  assert.deepEqual(fs.readFileSync(store.shelfPath), original);
+});
+
+test("壊れた棚を空とみなさず、上書きも投入もしない", async function () {
+  store.addCards(batch());
+  const payload = { piles: [firstPile], shelved: true };
+  for (const invalid of [
+    "{", "null", "{}", '{"piles":false}', '{"piles":[null]}',
+    JSON.stringify({ piles: [{ ...firstPile, shelved_at: "2026-02-30 12:00:00" }] }),
+    Buffer.from([255])
+  ]) {
+    fs.writeFileSync(store.shelfPath, invalid);
+    assert.deepEqual(await request("/api/piles"), [500, { error: "internal_error" }]);
+    assert.deepEqual(await request("/api/shelf", { payload }), [500, { error: "internal_error" }]);
+    assert.throws(() => store.addCards(extraCard()));
+    assert.deepEqual(fs.readFileSync(store.shelfPath), Buffer.from(invalid));
+  }
+  assert.equal(store.listCards(PROJECT, SESSION).length, 2);
+});
+
+test("連番は同じカテゴリのアーカイブだけを避け、ホームの山札と知らせに足す", function () {
+  const input = extraCard();
+  store.addCards(input);
+  store.setShelf({ piles: [firstPile], shelved: true });
+  function push(pile) {
+    const [id] = store.addCards(extraCard(pile), { notice: true });
+    return store.getCard(id).session;
+  }
+  assert.equal(push(firstPile), secondPile.session);
+  assert.equal(push(firstPile), secondPile.session);
+  assert.equal(store.listCards(PROJECT, secondPile.session).length, 2);
+  assert.deepEqual(store.takeDueNotices(0).map(({ last_at, ...notice }) => notice), [{ ...secondPile, count: 2 }]);
+  assert.equal(push(firstPile), secondPile.session);
+  assert.deepEqual(store.readNotices(), []);
+  store.setShelf({ piles: [secondPile], shelved: true });
+  assert.equal(push(firstPile), SESSION + " 3");
+  assert.equal(push(secondPile), SESSION + " 2 2");
+  assert.equal(push({ ...firstPile, project: "別" }), SESSION);
+});
+
+test("しまった山札でも回答とカードの済みを独立して扱える", async function () {
+  store.addCards(batch());
+  store.setShelf({ piles: [firstPile], shelved: true });
+  const time = (await pile()).shelved_at;
+  assert.ok(time);
+  assert.equal((await answer())[0], 200);
+  assert.deepEqual(store.archive([FIRST]), [FIRST]);
+  assert.equal((await pile()).archived, 1);
+  assert.equal((await pile()).shelved_at, time);
+  store.setShelf({ piles: [firstPile], shelved: false });
+  assert.equal(store.getCard(FIRST).status, "archived");
+  assert.equal(store.listCards(PROJECT, SESSION).length, 1);
+  assert.equal(store.listCards(PROJECT, SESSION, true).length, 2);
+});
+
+test("見本の再装填は棚を保ち、入れ直しは対象だけを戻す", function () {
+  store.resetSample(batch());
+  store.addCards(extraCard(secondPile));
+  store.setShelf({ piles: [firstPile, secondPile], shelved: true });
+  store.reloadSample(PROJECT, SESSION);
+  assert.equal(store.readShelf().piles.length, 2);
+  store.resetSample(batch());
+  assert.deepEqual(store.listPiles().map(pile => Boolean(pile.shelved_at)), [false, true]);
+  assert.equal(store.readShelf().piles[0].session, secondPile.session);
+});
+
+test("CLI の山札操作、時刻順の一覧と JSON、連番の標準エラー", function () {
+  store.addCards(batch());
+  const output = PROJECT + " / " + SESSION;
+  const result = cli(data, ["shelve", ...pileArgs]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(lines(result.stdout), [output]);
+  assert.equal(cli(data, ["shelve", ...pileArgs]).stdout, "");
+  const pushed = cli(data, ["push", "-"], JSON.stringify(extraCard()));
+  assert.equal(pushed.status, 0);
+  assert.deepEqual(lines(pushed.stderr), ["「" + SESSION + "」はアーカイブ済みのため、「" + SESSION + " 2」に入れました。"]);
+  assert.deepEqual(lines(pushed.stdout), store.listCards(PROJECT, secondPile.session).map(card => card.id));
+  instant = new Date("2099-01-01T00:00:00Z");
+  store.setShelf({ piles: [secondPile], shelved: true });
+  store.addCards(extraCard());
+  const listing = lines(cli(data, ["piles"]).stdout);
+  assert.equal(listing[0], output + " 3");
+  assert.equal(listing[2], output + " 2 [アーカイブ 2099-01-01 09:00:00]");
+  assert.equal(listing[4], output + " [アーカイブ " + store.listPiles()[2].shelved_at + "]");
+  assert.deepEqual(JSON.parse(cli(data, ["piles", "--json"]).stdout), { piles: store.listPiles() });
+  const restored = cli(data, ["unshelve", ...pileArgs]);
+  assert.equal(restored.status, 0, restored.stderr);
+  assert.deepEqual(lines(restored.stdout), [output]);
+  assert.equal(cli(data, ["unshelve", ...pileArgs]).stdout, "");
 });

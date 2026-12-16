@@ -192,6 +192,25 @@ button {
   box-shadow: var(--shadow-toast);
 }
 
+.toast:has(.toast-action) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  padding-block: 0;
+}
+
+.toast-action {
+  flex: none;
+  min-height: 44px;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+#app:has(.shelf-action) ~ .toast {
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -354,11 +373,119 @@ button {
   gap: 14px;
 }
 
-.pile {
+.select-piles {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.selection-count {
+  font-size: 15px;
+}
+
+.shelf-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin-block: 8px;
+  padding-inline: 12px;
+  background: var(--panel);
+  border-radius: var(--radius-12px);
+  font-weight: 600;
+}
+
+.shelf-toggle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+}
+
+.shelf-toggle[aria-expanded="true"]::before {
+  rotate: 45deg;
+}
+
+.shelf-action {
+  flex: none;
+  align-self: center;
+  width: min(100% - 32px, 420px);
+  min-height: 44px;
+  margin-block: 8px 12px;
+  border-radius: var(--radius-12px);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.shelf-action:disabled,
+.pile[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pile-tile {
+  position: relative;
   justify-self: center;
   width: 100%;
   max-width: 148px;
   min-width: 0;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pile-tile .pile-heading {
+  padding-right: calc(44px - 5cqw);
+}
+
+.pile-menu,
+.pile-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.pile-mark {
+  width: 22px;
+  height: 22px;
+  margin: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--text);
+  line-height: 1;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.pile[aria-pressed="true"] .pile-mark {
+  background: var(--text);
+  color: var(--card);
+}
+
+.pile-menu-action {
+  position: fixed;
+  z-index: 50;
+  min-height: 44px;
+  max-width: 100vw;
+  padding: 8px 16px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--radius-12px);
+  box-shadow: var(--shadow-floating);
+}
+
+.pile {
+  display: block;
+  width: 100%;
   border-radius: var(--radius);
 }
 

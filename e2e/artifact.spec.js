@@ -264,7 +264,7 @@ test("開いたときの作り直し待ちを拾い、同じトークンの依�
 test("キャッシュ応答だけでは10秒で帯を出し、確認済みの応答で消す", async function ({ page }) {
   await page.clock.install();
   await open(page, { connection: "cache" });
-  await expect.poll(async function () { return (await stats(page)).listening; }).toBe(1);
+  await expect.poll(async function () { return (await stats(page)).listening; }).toBe(2);
   const banner = page.locator("#offline");
   await expect(banner).toBeHidden();
   await page.clock.fastForward(10_000);
@@ -284,5 +284,36 @@ test("購読中に追加されたカードを表示し、購読がエラーで�
   await expect(page.locator("#offline")).toBeVisible();
   await page.evaluate(function () { window.artifactTest.connect("ready"); });
   await expect(page.locator("#offline")).toBeVisible();
-  expect((await stats(page)).listening).toBe(1);
+  expect((await stats(page)).listening).toBe(2);
+});
+
+test("メニューで山札をしまって戻し、別端末からの棚の変更を反映する", async function ({ page }) {
+  await open(page, { documents: { "cards/regular": regular } });
+  const menu = page.getByTestId("pile-menu");
+  const action = page.getByTestId("pile-menu-action");
+  const toggle = page.getByTestId("shelf-toggle");
+  await menu.tap();
+  await expect(action).toHaveText("アーカイブ");
+  await action.tap();
+  await expect(toggle).toHaveText("アーカイブ 1");
+  await expect(page.locator(".total")).toHaveText("答えるカードはありません");
+  const shelf = await page.evaluate(function () {
+    return window.artifactTest.read("config/shelf");
+  });
+  expect(shelf.piles[0].session).toBe(batch.session);
+  await toggle.tap();
+  await menu.tap();
+  await expect(action).toHaveText("戻す");
+  await action.tap();
+  await expect(toggle).toHaveCount(0);
+  await expect(page.getByTestId("pile")).toBeVisible();
+  await page.getByTestId("select-piles").tap();
+  await page.getByTestId("pile").tap();
+  await expect(page.getByTestId("selection-count")).toHaveText("1 つ選択中");
+  await page.evaluate(function (value) {
+    return window.artifactTest.add("config/shelf", value);
+  }, shelf);
+  await expect(toggle).toHaveText("アーカイブ 1");
+  await expect(page.getByTestId("selection-count")).toHaveText("0 つ選択中");
+  await expect(page.getByTestId("shelf-action")).toBeDisabled();
 });

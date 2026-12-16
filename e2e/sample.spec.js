@@ -564,3 +564,116 @@ test("連続したスワイプを数え、4 秒で最初に戻す", async ({ pag
     ["yes", 1], ["yes", 2], ["yes", 3], ["yes", 1]
   ]);
 });
+
+function menuFor(page, name) {
+  return page.getByTestId("pile-tile").filter({ hasText: name }).getByTestId("pile-menu");
+}
+
+async function archiveSample(page) {
+  await menuFor(page, session).tap();
+  const item = page.getByTestId("pile-menu-action");
+  await expect(item).toHaveText("アーカイブ");
+  await item.tap();
+  await expect(page.getByTestId("shelf-toggle")).toHaveText("アーカイブ 1");
+}
+
+test("山札のメニューでしまい、展開したまま開いてホームへ戻ってから戻す", async function ({ page }) {
+  await page.goto("/");
+  await archiveSample(page);
+  const toggle = page.getByTestId("shelf-toggle");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(sampleTile(page)).toBeHidden();
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await enterDeck(page);
+  await page.locator(".bar > button.icon").first().tap();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".pile-zoom, .pile-zooming")).toHaveCount(0);
+  await menuFor(page, session).tap();
+  await expect(page.getByTestId("pile-menu-action")).toHaveText("戻す");
+  await page.getByTestId("pile-menu-action").tap();
+  await expect(toggle).toHaveCount(0);
+  await expect(sampleTile(page)).toBeVisible();
+});
+
+test("元に戻す操作は実際に移動した山札だけに効く", async function ({ page }) {
+  await page.goto("/");
+  await page.getByTestId("select-piles").tap();
+  await sampleTile(page).tap();
+  const other = page.getByTestId("pile").filter({ hasText: english.session });
+  await other.tap();
+  await expect(page.getByTestId("selection-count")).toHaveText("2 つ選択中");
+  const response = await page.request.post("/api/shelf", {
+    data: { piles: [{ project, session }], shelved: true }
+  });
+  expect(response.ok()).toBe(true);
+  await page.getByTestId("shelf-action").tap();
+  await expect(page.getByTestId("shelf-toggle")).toHaveText("アーカイブ 2");
+  await expect(page.locator("#toast")).toContainText("1つアーカイブしました");
+  await page.getByTestId("toast-action").tap();
+  await expect(page.getByTestId("shelf-toggle")).toHaveText("アーカイブ 1");
+  await expect(other).toBeVisible();
+  await expect(sampleTile(page)).toBeHidden();
+});
+
+test("選択で二つしまい、最初の選択と反対側は選べず、全解除で切り替えられる", async function ({ page }) {
+  await page.goto("/");
+  const action = page.getByTestId("shelf-action");
+  await page.getByTestId("select-piles").tap();
+  await expect(action).toBeDisabled();
+  await sampleTile(page).tap();
+  await page.getByTestId("pile").filter({ hasText: english.session }).tap();
+  await action.tap();
+  await expect(action).toHaveCount(0);
+  const toggle = page.getByTestId("shelf-toggle");
+  await expect(toggle).toHaveText("アーカイブ 2");
+  await toggle.tap();
+  await page.getByTestId("select-piles").tap();
+  const home = page.locator(".pile-grid").first().getByTestId("pile").first();
+  await home.tap();
+  await expect(sampleTile(page)).toHaveAttribute("aria-disabled", "true");
+  await sampleTile(page).dispatchEvent("click");
+  await expect(sampleTile(page)).toHaveAttribute("aria-pressed", "false");
+  await home.tap();
+  await sampleTile(page).tap();
+  await expect(home).toHaveAttribute("aria-disabled", "true");
+  await expect(action).toHaveText("戻す");
+  await page.keyboard.press("Escape");
+  await expect(action).toHaveCount(0);
+});
+
+test("長押し後に離しても選択が残り、移動した場合は長押しにならない", async function ({ page }) {
+  await page.goto("/");
+  const tile = sampleTile(page);
+  await expect(tile).toBeVisible();
+  const rect = await tile.boundingBox();
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 12, y);
+  await page.waitForTimeout(550);
+  await page.mouse.up();
+  await expect(page.getByTestId("select-piles")).toBeVisible();
+  await page.mouse.down();
+  await expect(tile).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.up();
+  await expect(tile).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("selection-count")).toHaveText("1 つ選択中");
+  await expect(page.locator(".deck")).toHaveCount(0);
+});
+
+test("送信に失敗したら選択を残してやり直せる", async function ({ page }) {
+  await page.goto("/");
+  await page.route("**/api/shelf", function (route) {
+    return route.fulfill({ status: 500, json: { error: "internal_error" } });
+  }, { times: 1 });
+  await page.getByTestId("select-piles").tap();
+  await sampleTile(page).tap();
+  const action = page.getByTestId("shelf-action");
+  await action.tap();
+  await expect(page.locator("#toast")).toHaveText("アーカイブできませんでした");
+  await expect(sampleTile(page)).toHaveAttribute("aria-pressed", "true");
+  await action.tap();
+  await expect(page.getByTestId("shelf-toggle")).toHaveText("アーカイブ 1");
+});

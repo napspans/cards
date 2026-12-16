@@ -33,6 +33,7 @@ node server.js 127.0.0.1:8790 ./data
 Open `http://127.0.0.1:8790` in your browser.
 
 - The first argument is the listen address, and the second is the card data directory. If you omit them, the server uses the environment variables `CARDS_LISTEN` (default `127.0.0.1:8790`) and `CARDS_DATA_DIR`.
+- Archive a deck with `node cards.js shelve --project P --session S` and restore it with `node cards.js unshelve --project P --session S`. Run `node cards.js piles --json` to see archive times.
 - Run `node cards.js add wood` to add DLC. The same command works with `tokyo-pixel` or `super-dopagaki`. List installed DLC with `node cards.js packs` and remove it with `node cards.js remove <name>`.
 - To open Cards from your phone, listen on an IP address on the same LAN, or use services such as Cloudflare Tunnel and Cloudflare Access to limit access to yourself. Cards has no built-in login.
 

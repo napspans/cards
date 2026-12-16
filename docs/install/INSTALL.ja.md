@@ -33,6 +33,7 @@ node server.js 127.0.0.1:8790 ./data
 ブラウザで `http://127.0.0.1:8790` を開きます。
 
 - 1 つ目の引数は待ち受けるアドレス、2 つ目はカードの置き場です。省くと環境変数 `CARDS_LISTEN`(既定 `127.0.0.1:8790`)と `CARDS_DATA_DIR` を使います。
+- `node cards.js shelve --project P --session S` で山札をアーカイブし、`node cards.js unshelve --project P --session S` で戻します。アーカイブした時刻は `node cards.js piles --json` で見られます。
 - DLC を足す: `node cards.js add wood`(`tokyo-pixel`・`super-dopagaki` も同じ)。入っている DLC は `node cards.js packs`、外すのは `node cards.js remove <名前>`。
 - スマホから開くときは、同じ LAN の IP で待ち受けるか、Cloudflare Tunnel と Cloudflare Access のような仕組みで、あなただけが開けるようにしてください。カーズ自身にはログインがありません。
 
